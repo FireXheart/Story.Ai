@@ -68,7 +68,7 @@ export function VersionHistory({
         `;
 
         const isOriginal = index === 0;
-        const cardLabel = side === 'left' && isOriginal ? "Original" : `${label} ${index + 1}`;
+        const cardLabel = side === 'left' && isOriginal ? "Original" : `${label} ${index}`;
         
         return (
           <div
