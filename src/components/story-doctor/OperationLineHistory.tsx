@@ -1,0 +1,110 @@
+
+import type { Version } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+interface OperationLineHistoryProps {
+  versions: Version[];
+  onSelectVersion: (version: Version) => void;
+  currentVersionId: string | null;
+}
+
+function OperationLineCard({ 
+  label, 
+  isVisible,
+  isSelected 
+}: { 
+  label: string, 
+  isVisible: boolean, 
+  isSelected: boolean,
+}) {
+    return (
+        <div className={cn(
+            "w-96 h-24 bg-card border rounded-lg shadow-md flex items-center justify-center relative overflow-hidden transition-all duration-300",
+            !isVisible && "opacity-0",
+            isSelected && "ring-2 ring-primary ring-offset-2 ring-offset-background"
+        )}>
+             <div className="absolute inset-0 bg-card"></div>
+             <span className={cn(
+                "absolute text-muted-foreground text-lg transition-transform duration-300 w-full text-center",
+             )}>
+                {label}
+            </span>
+        </div>
+    );
+}
+
+export function OperationLineHistory({
+  versions,
+  onSelectVersion,
+  currentVersionId,
+}: OperationLineHistoryProps) {
+
+  const containerStyle: React.CSSProperties = {
+    width: '384px',
+    height: '96px',
+    position: 'relative',
+    perspective: '1000px'
+  };
+
+  if (versions.length === 0) {
+      return (
+        <div style={containerStyle}>
+            <div className="absolute inset-0 flex items-center justify-center">
+                <OperationLineCard 
+                  label={"Operation line"} 
+                  isVisible={false}
+                  isSelected={false}
+                />
+            </div>
+        </div>
+      );
+  }
+
+  const reversedVersions = [...versions].reverse();
+  const totalVersions = reversedVersions.length;
+
+  const getTransform = (index: number) => {
+    const isSelected = reversedVersions[index].id === currentVersionId;
+    const zIndex = isSelected ? totalVersions + 1 : totalVersions - index;
+    const scale = 1 - (totalVersions - 1 - index) * 0.05;
+    
+    const yOffset = (index * -10);
+    const rotationX = -60;
+
+    return {
+      transform: `translateY(${yOffset}px) scale(${scale}) rotateX(${rotationX}deg)`,
+      zIndex
+    };
+  };
+
+  return (
+    <div
+      className="relative flex items-center justify-center"
+      style={containerStyle}
+    >
+      {reversedVersions.map((version, index) => {
+        const { transform, zIndex } = getTransform(index);
+        const isSelected = version.id === currentVersionId;
+
+        const cardLabel = `Operation line ${index + 1}`;
+
+        return (
+          <div
+            key={version.id}
+            data-version-id={version.id}
+            data-index={index}
+            onClick={() => onSelectVersion(version)}
+            className="absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out flex items-center justify-center"
+            style={{
+              transform,
+              zIndex,
+              willChange: 'transform, z-index'
+            }}
+          >
+            <OperationLineCard label={cardLabel} isVisible={true} isSelected={isSelected} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
