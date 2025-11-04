@@ -157,7 +157,7 @@ export function StoryDoctorClient() {
       </div>
       
       <div className="relative w-full flex justify-center items-center">
-        <div className="absolute left-1/2 -translate-x-[calc(50%+16rem)] flex items-center">
+        <div className="absolute left-1/2 -translate-x-[calc(50%+16rem)] flex items-center space-x-2">
             {history.length > 1 && (
               <Button variant="ghost" size="icon" onClick={() => navigateVersions('prev', history, handleSelectVersion)}>
                 <ChevronLeft />
@@ -185,7 +185,7 @@ export function StoryDoctorClient() {
           />
         </div>
         
-        <div className="absolute right-1/2 translate-x-[calc(50%+16rem)] flex items-center">
+        <div className="absolute right-1/2 translate-x-[calc(50%+16rem)] flex items-center space-x-2">
            {approvedHistory.length > 1 && (
               <Button variant="ghost" size="icon" onClick={() => navigateVersions('prev', approvedHistory, handleSelectApprovedVersion)}>
                 <ChevronLeft />
