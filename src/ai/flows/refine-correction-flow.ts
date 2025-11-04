@@ -41,7 +41,7 @@ const prompt = ai.definePrompt({
 You must perform the following actions:
 1.  Analyze the 'Original Text'.
 2.  If the text is entirely unrecognizable, nonsensical, or just random characters, you MUST return the exact phrase "The input is unrecognizable" in the 'refinedText' field.
-3.  If the text is recognizable, remove any noise, signs, slang, and unnecessary spaces or characters.
+3.  If the text is recognizable, remove any noise, signs, slang, numbers, and unnecessary spaces or characters.
 4.  Enhance the recognizable text to be very simple and easy to understand for someone with no technical knowledge.
 5.  Ensure the resulting text is in correct, simple English using common words.
 
