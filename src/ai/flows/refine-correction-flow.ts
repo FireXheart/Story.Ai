@@ -39,16 +39,18 @@ const prompt = ai.definePrompt({
   prompt: `You are an expert at simplifying technical language. A user has provided a "correction" text for a work order. Your task is to process this text.
 
 You must perform the following actions:
-1.  Remove any noise, signs, slang, and unnecessary spaces or characters.
-2.  Enhance the text to be very simple and easy to understand for someone with no technical knowledge.
-3.  Ensure the resulting text is in correct, simple English using common words.
+1.  Analyze the 'Original Text'.
+2.  If the text is entirely unrecognizable, nonsensical, or just random characters, you MUST return the exact phrase "The input is unrecognizable" in the 'refinedText' field.
+3.  If the text is recognizable, remove any noise, signs, slang, and unnecessary spaces or characters.
+4.  Enhance the recognizable text to be very simple and easy to understand for someone with no technical knowledge.
+5.  Ensure the resulting text is in correct, simple English using common words.
 
-Do not change the core meaning of the correction.
+Do not change the core meaning of any recognizable correction.
 
 Original Text:
 {{{text}}}
 
-Return only the refined text in the 'refinedText' field.`,
+Return only the refined text or the specific phrase for unrecognizable input in the 'refinedText' field.`,
 });
 
 const refineCorrectionFlow = ai.defineFlow(
