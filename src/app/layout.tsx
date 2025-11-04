@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Story Doctor',
+  title: 'Story.ai',
   description: 'AI-powered story analysis and correction',
 };
 
@@ -20,7 +20,9 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        {children}
+        <div className="min-h-screen bg-background text-foreground">
+          {children}
+        </div>
         <Toaster />
       </body>
     </html>

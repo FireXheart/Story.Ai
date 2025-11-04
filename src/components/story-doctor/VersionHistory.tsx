@@ -1,59 +1,65 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Version } from "@/lib/types";
-import { History } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface VersionHistoryProps {
   versions: Version[];
   onSelectVersion: (version: Version) => void;
   currentVersionId: string | null;
+  side: 'left' | 'right';
+}
+
+function VersionCard({ label }: { label: string }) {
+    return (
+        <div className="w-24 h-36 bg-card border rounded-lg shadow-md flex items-center justify-center -rotate-90 origin-center">
+            <span className="text-muted-foreground -rotate-180 transform-gpu" style={{ writingMode: 'vertical-rl' }}>
+                {label}
+            </span>
+        </div>
+    );
 }
 
 export function VersionHistory({
   versions,
   onSelectVersion,
   currentVersionId,
+  side,
 }: VersionHistoryProps) {
-  return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-base font-medium">Version History</CardTitle>
-        <History className="h-4 w-4 text-muted-foreground" />
-      </CardHeader>
-      <CardContent>
-        <div className="relative h-[150px]">
-          {versions.length === 0 ? (
-            <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-              No saved versions.
+
+  const perspective = side === 'left' ? '800px' : '-800px';
+  const rotateY = side === 'left' ? '-45deg' : '45deg';
+  const translateX = side === 'left' ? '-50%' : '50%';
+
+  if (versions.length === 0) {
+      if (side === 'left') {
+        return (
+             <div style={{ transform: `perspective(${perspective}) rotateY(${rotateY}) translateX(${translateX})`, transformStyle: 'preserve-3d' }}>
+                <div style={{ transform: `translateZ(0px)` }}>
+                    <VersionCard label="Original" />
+                </div>
             </div>
-          ) : (
-            versions.map((version, index) => (
-              <div
-                key={version.id}
-                onClick={() => onSelectVersion(version)}
-                className={cn(
-                  "absolute w-full cursor-pointer rounded-lg border bg-card p-3 shadow-sm transition-all duration-300 ease-in-out hover:-translate-y-1 hover:z-20",
-                  version.id === currentVersionId && "ring-2 ring-primary"
-                )}
-                style={{
-                  transform: `translateY(${index * 20}px) scale(${
-                    1 - index * 0.05
-                  })`,
-                  zIndex: versions.length - index,
-                  transformOrigin: "bottom center",
-                }}
-              >
-                <h4 className="truncate text-sm font-semibold">
-                  Version {versions.length - index}
-                </h4>
-                <p className="truncate text-xs text-muted-foreground">
-                  {version.complaint}
-                </p>
-              </div>
-            ))
+        )
+      }
+      return null;
+  }
+
+  return (
+    <div className="relative w-24 h-48" style={{ transform: `perspective(${perspective}) rotateY(${rotateY}) translateX(${translateX})`, transformStyle: 'preserve-3d' }}>
+      {versions.map((version, index) => (
+        <div
+          key={version.id}
+          onClick={() => onSelectVersion(version)}
+          className={cn(
+            "absolute w-full h-full cursor-pointer transition-all duration-300 ease-in-out",
+            version.id === currentVersionId && "ring-2 ring-primary rounded-lg"
           )}
+          style={{
+            transform: `translateZ(${index * -20}px)`,
+            zIndex: versions.length - index,
+          }}
+        >
+          <VersionCard label={side === 'left' ? `Version ${versions.length - index}` : `Version ${index + 1}`} />
         </div>
-      </CardContent>
-    </Card>
+      ))}
+    </div>
   );
 }

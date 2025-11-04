@@ -7,7 +7,16 @@ import { analyzeComplaintAndSuggestCorrection } from "@/ai/flows/analyze-complai
 import { StoryEditor } from "./StoryEditor";
 import { VersionHistory } from "./VersionHistory";
 import { OperationLog } from "./OperationLog";
-import { CheckCircle, AlertCircle, FilePlus, Wand2, History, Trash2 } from "lucide-react";
+import { Header } from "./Header";
+import { CheckCircle, AlertCircle, FilePlus, Wand2, History, Trash2, Edit, Save, FileQuestion } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 
 const initialStoryState: Omit<Version, "id"> = {
   complaint: "",
@@ -101,9 +110,37 @@ export function StoryDoctorClient() {
   };
 
   return (
-    <div className="container mx-auto p-4 sm:p-6 lg:p-8">
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-        <div className="xl:col-span-2">
+    <div className="flex flex-col items-center">
+      <Header />
+      <div className="w-full max-w-xs mb-4">
+        <Select>
+          <SelectTrigger>
+            <SelectValue placeholder="W.O." />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="wo">W.O.</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex items-center space-x-4 mb-8">
+        <Button variant="link" className="text-muted-foreground hover:text-primary">Edit</Button>
+        <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
+        <Button variant="link" className="text-muted-foreground hover:text-primary">Rewrite</Button>
+        <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleAccept}>Approve</Button>
+      </div>
+
+      <div className="relative w-full flex justify-center items-center h-96">
+        <div className="absolute left-0">
+          <VersionHistory
+              versions={history}
+              onSelectVersion={handleSelectVersion}
+              currentVersionId={currentVersionId}
+              side="left"
+            />
+        </div>
+
+        <div className="z-20">
           <StoryEditor
             story={currentStory}
             setStory={setCurrentStory}
@@ -113,14 +150,19 @@ export function StoryDoctorClient() {
             isLoading={isLoading}
           />
         </div>
-        <div className="space-y-6">
+        
+        <div className="absolute right-0">
           <VersionHistory
-            versions={history}
-            onSelectVersion={handleSelectVersion}
-            currentVersionId={currentVersionId}
+            versions={[]}
+            onSelectVersion={() => {}}
+            currentVersionId={null}
+            side="right"
           />
-          <OperationLog logs={logs} />
         </div>
+      </div>
+      
+      <div className="w-full max-w-lg mt-8">
+        <OperationLog logs={logs} />
       </div>
     </div>
   );
