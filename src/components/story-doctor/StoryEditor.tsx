@@ -4,7 +4,6 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import type { Version } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
@@ -68,17 +67,6 @@ export function StoryEditor({
   return (
     <Card className="w-80 h-auto shadow-lg flex flex-col p-4">
       <CardContent className="flex-1 space-y-4 text-left p-0">
-        <div className="grid w-full gap-1.5">
-          <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
-          <Textarea
-            id="complaint"
-            value={story.complaint}
-            onChange={(e) => setStory({ ...story, complaint: e.target.value })}
-            rows={3}
-            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent resize-none leading-tight py-0"
-          />
-        </div>
-        
         <div className="grid w-full gap-1.5">
           <Label htmlFor="cause" className="font-bold">Cause:</Label>
           <Input
