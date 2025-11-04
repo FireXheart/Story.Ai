@@ -1,6 +1,6 @@
 export function Header() {
   return (
-    <header className="py-4 text-center">
+    <header className="text-center mb-4">
       <h1 className="text-4xl font-bold">Garage.ai</h1>
     </header>
   );
