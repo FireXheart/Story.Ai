@@ -48,21 +48,12 @@ export function StoryDoctorClient() {
       ...story,
     };
   
-    const complaintExistsInHistory = history.some(v => v.complaint === newVersion.complaint);
-    
-    // If it's a new complaint, start a new history. Otherwise, add to existing.
-    const newHistory = complaintExistsInHistory 
-      ? [newVersion, ...history] 
-      : [newVersion];
-    
-    // Only update if the content is actually different, or if it's a new complaint analysis.
-    if (!complaintExistsInHistory || !history.some(v => v.complaint === newVersion.complaint && v.cause === newVersion.cause && v.correction === newVersion.correction)) {
-      setHistory(newHistory);
-      setCurrentVersionId(newVersion.id);
-      setCurrentStory(newVersion);
-      // For now, let's add a dummy operation line.
-      setOperationLines([...operationLines, { ...newVersion, id: `ol-${newVersion.id}` }]);
-    }
+    setOperationLines((prev) => [newVersion, ...prev]);
+
+    // Reset the editor for a new entry
+    setCurrentStory(initialStoryState);
+    setHistory([]);
+    setCurrentVersionId(null);
   };
   
 
@@ -130,14 +121,14 @@ export function StoryDoctorClient() {
   
     let nextIndex;
     if (direction === 'next') { // Moving towards 'Original', which means higher index in reversed array (older)
-        nextIndex = currentIndex - 1;
-        if (nextIndex < 0) {
-            nextIndex = versionList.length - 1; // Loop to original
-        }
-    } else { // direction === 'prev', moving towards 'Latest'
         nextIndex = currentIndex + 1;
         if (nextIndex >= versionList.length) {
             nextIndex = 0; // Loop to latest
+        }
+    } else { // direction === 'prev', moving towards 'Latest'
+        nextIndex = currentIndex - 1;
+        if (nextIndex < 0) {
+            nextIndex = versionList.length - 1; // Loop to original
         }
     }
     onSelect(versionList[nextIndex]);
@@ -224,4 +215,3 @@ export function StoryDoctorClient() {
     </div>
   );
 }
-
