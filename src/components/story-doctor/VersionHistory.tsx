@@ -34,15 +34,6 @@ export function VersionHistory({
   };
 
   if (versions.length === 0) {
-      if (side === 'left') {
-        return (
-             <div style={containerStyle}>
-                <div style={{ transform: `rotateY(30deg)` }}>
-                    <VersionCard label="Original W.O." />
-                </div>
-            </div>
-        )
-      }
       return null;
   }
 
