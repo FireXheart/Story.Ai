@@ -17,8 +17,8 @@ function VersionCard({ label, isVisible, side }: { label: string, isVisible: boo
         )}>
              <div className="absolute inset-0 bg-card"></div>
              <span className={cn(
-                "absolute text-muted-foreground text-lg transition-transform duration-300 w-full text-center",
-                side === 'left' ? "-rotate-90" : "rotate-90",
+                "absolute text-muted-foreground text-lg transition-transform duration-300 w-full text-center group-hover/card:opacity-100 opacity-0",
+                side === 'left' ? "rotate-90" : "-rotate-90",
              )}>
                 {label}
             </span>
@@ -54,89 +54,55 @@ export function VersionHistory({
   const reversedVersions = [...versions].reverse();
 
   return (
-    <div className="relative group/history flex items-center" style={containerStyle}>
+    <div className="relative group/history flex items-center justify-center" style={containerStyle}>
       {reversedVersions.map((version, index) => {
         const isSelected = version.id === currentVersionId;
-        const zIndex = isSelected ? reversedVersions.length + 1 : reversedVersions.length - index;
-        
         const totalVersions = reversedVersions.length;
+        const zIndex = isSelected ? totalVersions + 1 : totalVersions - index;
+        
         const perspective = 1000;
-        const xOffset = side === 'left' ? -60 : 60;
+        const xOffset = side === 'left' ? -10 : 10;
         const rotationY = side === 'left' ? 45 : -45;
 
-        // Base transform for each card
-        const baseTransform = `
+        // Base transform for each card in the stack
+        const stackTransform = `
           perspective(${perspective}px)
           translateX(${xOffset * index}px)
           rotateY(${rotationY}deg)
+          scale(${1 - (totalVersions - 1 - index) * 0.05})
         `;
 
-        // Hover transform for non-hovered cards
-        const groupHoverTransform = `
-            perspective(${perspective}px)
-            translateX(${xOffset * (index + 0.5)}px)
-            rotateY(${rotationY}deg)
+        // Transform for cards when the container is hovered
+        const hoverTransform = `
+          perspective(${perspective}px)
+          translateX(${xOffset * index * 3}px)
+          rotateY(${rotationY / 2}deg)
+          scale(${1 - (totalVersions - 1 - index) * 0.05})
         `;
 
-        // Transform for the card that is being hovered
-        const selfHoverTransform = `
-            perspective(${perspective}px)
-            translateX(${xOffset * (index + 0.5)}px)
-            rotateY(0deg)
-            scale(1.05)
-        `;
-        
         const isOriginal = index === 0;
-        const cardLabel = side === 'left' && isOriginal ? "Original" : `${label} ${index}`;
+        const cardLabel = side === 'left' ? (isOriginal ? "Original" : `${label} ${index}`) : `${label} ${index}`;
+
 
         return (
           <div
             key={version.id}
             onClick={() => onSelectVersion(version)}
             className={cn(
-              "absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out flex items-center justify-center",
+              "absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out flex items-center justify-center group/card",
               isSelected && "ring-2 ring-primary rounded-lg",
-              "group-hover/history:transform-gpu" // Enable hardware acceleration on hover
+              // On container hover, apply hoverTransform
+              "group-hover/history:transform-gpu",
+              `group-hover/history:[transform:var(--hover-transform)]`,
+              // On individual card hover, bring it to front
+              `hover:!scale-105 hover:!rotate-y-0 hover:![transform:var(--self-hover-transform)]`,
             )}
             style={{
-              transform: baseTransform,
+              transform: stackTransform,
               zIndex: zIndex,
-            }}
-            onMouseEnter={(e) => {
-                const target = e.currentTarget;
-                const siblings = Array.from(target.parentElement?.children || []).filter(el => el !== target);
-                
-                // Apply group hover transform to all cards
-                siblings.forEach((el) => {
-                    const elIndex = reversedVersions.findIndex(v => v.id === el.getAttribute('key'));
-                    if (elIndex === -1) return;
-                    (el as HTMLElement).style.transform = groupHoverTransform;
-                });
-                
-                // Apply self-hover transform to the hovered card
-                target.style.transform = selfHoverTransform;
-                target.style.zIndex = `${totalVersions + 2}`;
-
-            }}
-            onMouseLeave={(e) => {
-                const target = e.currentTarget;
-                const siblings = Array.from(target.parentElement?.children || []);
-
-                // Reset styles for all cards
-                siblings.forEach((el) => {
-                    const elIndex = reversedVersions.findIndex(v => v.id === el.getAttribute('key'));
-                    if (elIndex === -1 || !reversedVersions[elIndex]) return;
-                    
-                    (el as HTMLElement).style.transform = `
-                      perspective(${perspective}px)
-                      translateX(${xOffset * elIndex}px)
-                      rotateY(${rotationY}deg)
-                    `;
-
-                    const elIsSelected = reversedVersions[elIndex].id === currentVersionId;
-                    (el as HTMLElement).style.zIndex = elIsSelected ? `${totalVersions + 1}` : `${totalVersions - elIndex}`;
-                });
-            }}
+              '--hover-transform': hoverTransform,
+              '--self-hover-transform': `translateX(${xOffset * index * 3}px) scale(1.05)`
+            } as React.CSSProperties}
           >
             <VersionCard label={cardLabel} isVisible={true} side={side}/>
           </div>
