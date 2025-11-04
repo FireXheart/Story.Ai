@@ -119,6 +119,7 @@ export function StoryDoctorClient() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="wo">Work Order</SelectItem>
+            <SelectItem value="ol">Operation line</SelectItem>
           </SelectContent>
         </Select>
       </div>
