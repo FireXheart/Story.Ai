@@ -101,11 +101,11 @@ export function StoryDoctorClient() {
     setCurrentVersionId(version.id);
   };
 
-  const handleCorrectionChange = (newCorrection: string) => {
+  const handleCorrectionChange = (newCorrection: string, currentCause: string) => {
     const newVersion: Version = {
         id: crypto.randomUUID(),
         complaint: currentStory.complaint,
-        cause: currentStory.cause,
+        cause: currentCause,
         correction: newCorrection,
     };
 
@@ -116,7 +116,7 @@ export function StoryDoctorClient() {
   }
 
   return (
-    <div className="flex flex-col items-center min-h-screen py-8">
+    <div className="flex flex-col items-center min-h-screen">
       <Header />
       <div className="w-full max-w-xs mb-4">
         <Select>

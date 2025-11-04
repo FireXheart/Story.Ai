@@ -15,7 +15,7 @@ interface StoryEditorProps {
   story: Omit<Version, "id">;
   setStory: (story: Omit<Version, "id">) => void;
   onSubmit: (story: Omit<Version, "id">) => void;
-  onCorrectionChange: (newCorrection: string) => void;
+  onCorrectionChange: (newCorrection: string, currentCause: string) => void;
 }
 
 export function StoryEditor({
@@ -39,11 +39,11 @@ export function StoryEditor({
         setIsProcessing(true);
         try {
             const result = await refineCorrection({ text: correctionText });
-            onCorrectionChange(result.refinedText);
+            onCorrectionChange(result.refinedText, causeText);
         } catch (error) {
             console.error("Failed to refine correction:", error);
             // Fallback to original text if AI fails
-            onCorrectionChange(correctionText);
+            onCorrectionChange(correctionText, causeText);
         } finally {
             setIsProcessing(false);
         }
@@ -75,7 +75,7 @@ export function StoryEditor({
             value={story.complaint}
             onChange={(e) => setStory({ ...story, complaint: e.target.value })}
             rows={3}
-            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent resize-none leading-tight"
+            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent resize-none leading-tight py-0"
           />
         </div>
         
