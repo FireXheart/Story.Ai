@@ -57,7 +57,7 @@ export function StoryEditor({
             value={story.complaint}
             onChange={(e) => setStory({ ...story, complaint: e.target.value })}
             rows={3}
-            className="text-sm border-0 resize-none focus-visible:ring-0 p-0"
+            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent resize-none"
           />
         </div>
         
