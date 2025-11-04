@@ -9,16 +9,27 @@ interface VersionHistoryProps {
   label?: string;
 }
 
-function VersionCard({ label, isVisible, side }: { label: string, isVisible: boolean, side: 'left' | 'right' }) {
+function VersionCard({ 
+  label, 
+  isVisible, 
+  side,
+  isSelected 
+}: { 
+  label: string, 
+  isVisible: boolean, 
+  side: 'left' | 'right',
+  isSelected: boolean,
+}) {
     return (
         <div className={cn(
-            "w-72 h-96 bg-card border rounded-lg shadow-md flex items-center justify-center relative overflow-hidden transition-all duration-300",
-            !isVisible && "opacity-0"
+            "w-72 h-80 bg-card border rounded-lg shadow-md flex items-center justify-center relative overflow-hidden transition-all duration-300",
+            !isVisible && "opacity-0",
+            isSelected && "ring-2 ring-primary ring-offset-2 ring-offset-background"
         )}>
              <div className="absolute inset-0 bg-card"></div>
              <span className={cn(
                 "absolute text-muted-foreground text-lg transition-transform duration-300 w-full text-center",
-                 side === 'right' ? "rotate-90" : "-rotate-90",
+                 side === 'left' ? "rotate-90" : "-rotate-90",
              )}>
                 {label}
             </span>
@@ -37,7 +48,7 @@ export function VersionHistory({
 
   const containerStyle: React.CSSProperties = {
     width: '288px', 
-    height: '384px',
+    height: '320px',
     position: 'relative',
     perspective: '1000px'
   };
@@ -46,7 +57,12 @@ export function VersionHistory({
       return (
         <div style={containerStyle}>
             <div className="absolute inset-0 flex items-center justify-center">
-                <VersionCard label={label.startsWith("Approved") ? "Approved" : "History"} isVisible={false} side={side} />
+                <VersionCard 
+                  label={label.startsWith("Approved") ? "Approved" : "History"} 
+                  isVisible={false} 
+                  side={side} 
+                  isSelected={false}
+                />
             </div>
         </div>
       );
@@ -80,7 +96,8 @@ export function VersionHistory({
     >
       {reversedVersions.map((version, index) => {
         const { transform, zIndex } = getTransform(index);
-        
+        const isSelected = version.id === currentVersionId;
+
         let cardLabel = '';
         if (side === 'left') {
             if (index === 0) {
@@ -108,7 +125,7 @@ export function VersionHistory({
               willChange: 'transform, z-index'
             }}
           >
-            <VersionCard label={cardLabel} isVisible={true} side={side}/>
+            <VersionCard label={cardLabel} isVisible={true} side={side} isSelected={isSelected} />
           </div>
         );
       })}
