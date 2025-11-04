@@ -53,7 +53,7 @@ export function StoryEditor({
           <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
           <Textarea
             id="complaint"
-            placeholder="e.g. My car is making a weird rattling noise..."
+            placeholder=""
             value={story.complaint}
             onChange={(e) => setStory({ ...story, complaint: e.target.value })}
             rows={3}
