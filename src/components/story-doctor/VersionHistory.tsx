@@ -1,6 +1,5 @@
 import type { Version } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { useRef } from "react";
 
 interface VersionHistoryProps {
   versions: Version[];
@@ -35,7 +34,6 @@ export function VersionHistory({
   side,
   label = "W.O."
 }: VersionHistoryProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
 
   const containerStyle: React.CSSProperties = {
     width: '288px', 
@@ -77,66 +75,8 @@ export function VersionHistory({
 
   return (
     <div
-      ref={containerRef}
-      className="relative group/history flex items-center justify-center"
+      className="relative flex items-center justify-center"
       style={containerStyle}
-      onMouseMove={(e) => {
-        if (!containerRef.current) return;
-        const container = containerRef.current;
-        const cards = container.querySelectorAll<HTMLElement>('[data-version-id]');
-        const { left, top, width, height } = container.getBoundingClientRect();
-        const x = e.clientX - left;
-        const y = e.clientY - top;
-
-        cards.forEach((el, index) => {
-          const elIndex = Number(el.dataset.index) || 0;
-          const { transform, zIndex } = getTransform(elIndex);
-          if (!reversedVersions[elIndex]) return;
-
-          const distance = Math.abs(index - (x / width) * totalVersions);
-          const fanoutFactor = Math.pow(distance, 1.5);
-          
-          let xOffsetHover = (elIndex * 40) - (x/width * 40);
-          if (side === 'left') {
-            xOffsetHover = -xOffsetHover;
-          }
-
-          const hoverRotationY = side === 'left' ? 25 : -25;
-          const selfHoverScale = 1.05;
-
-          const baseScale = 1 - (totalVersions - 1 - elIndex) * 0.05;
-
-          (el as HTMLElement).style.transform = `
-            translateX(${xOffsetHover}px) 
-            scale(${baseScale}) 
-            rotateY(${hoverRotationY}deg)
-          `;
-           (el as HTMLElement).style.zIndex = `${totalVersions - elIndex}`;
-
-          el.addEventListener('mouseenter', () => {
-             if (reversedVersions[elIndex]) {
-                 const isSelectedOnEnter = reversedVersions[elIndex].id === currentVersionId;
-                (el as HTMLElement).style.transform = `
-                    translateX(${xOffsetHover}px) 
-                    scale(${selfHoverScale}) 
-                    rotateY(0deg)
-                `;
-                (el as HTMLElement).style.zIndex = `${totalVersions + 2}`;
-             }
-          });
-        });
-      }}
-      onMouseLeave={() => {
-        if (!containerRef.current) return;
-        const cards = containerRef.current.querySelectorAll<HTMLElement>('[data-version-id]');
-        cards.forEach((el, elIndex) => {
-            if (reversedVersions[elIndex]) {
-                const { transform, zIndex } = getTransform(elIndex);
-                (el as HTMLElement).style.transform = transform;
-                (el as HTMLElement).style.zIndex = `${zIndex}`;
-            }
-        });
-      }}
     >
       {reversedVersions.map((version, index) => {
         const { transform, zIndex } = getTransform(index);
@@ -161,7 +101,7 @@ export function VersionHistory({
             data-version-id={version.id}
             data-index={index}
             onClick={() => onSelectVersion(version)}
-            className="absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out flex items-center justify-center group/card"
+            className="absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out flex items-center justify-center"
             style={{
               transform,
               zIndex,
