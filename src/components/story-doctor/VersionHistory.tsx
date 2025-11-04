@@ -36,14 +36,14 @@ export function VersionHistory({
 
   const containerStyle: React.CSSProperties = {
     width: '288px', 
-    height: '320px',
+    height: '384px',
     position: 'relative'
   };
 
   if (versions.length === 0) {
       return (
         <div style={containerStyle}>
-            <div className="absolute inset-0">
+            <div className="absolute inset-0 flex items-center justify-center">
                 <VersionCard label={label.startsWith("Approved") ? "Approved" : "History"} isVisible={false} side={side} />
             </div>
         </div>
@@ -53,7 +53,7 @@ export function VersionHistory({
   const reversedVersions = [...versions].reverse();
 
   return (
-    <div className="relative group/history" style={containerStyle}>
+    <div className="relative group/history flex items-center" style={containerStyle}>
       {reversedVersions.map((version, index) => {
         const isSelected = version.id === currentVersionId;
         const zIndex = isSelected ? reversedVersions.length + 1 : reversedVersions.length - index;
@@ -93,7 +93,7 @@ export function VersionHistory({
             key={version.id}
             onClick={() => onSelectVersion(version)}
             className={cn(
-              "absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out",
+              "absolute w-full h-96 cursor-pointer transition-transform duration-300 ease-in-out",
               isSelected && "ring-2 ring-primary rounded-lg",
               "group-hover/history:transform-gpu" // Enable hardware acceleration on hover
             )}
@@ -107,7 +107,13 @@ export function VersionHistory({
                 
                 // Apply group hover transform to all cards
                 siblings.forEach((el, i) => {
-                    (el as HTMLElement).style.transform = groupHoverTransform;
+                    const elIndex = reversedVersions.findIndex(v => v.id === el.getAttribute('key'));
+                    if (elIndex === -1) return;
+                    (el as HTMLElement).style.transform = `
+                      perspective(${perspective}px)
+                      translateX(${xOffset * (elIndex + 1)}px)
+                      rotateY(${rotationY}deg)
+                    `;
                 });
                 
                 // Apply self-hover transform to the hovered card
@@ -122,13 +128,15 @@ export function VersionHistory({
                 // Reset styles for all cards
                 siblings.forEach((el, i) => {
                     const elIndex = reversedVersions.findIndex(v => v.id === el.getAttribute('key'));
+                    if (elIndex === -1) return;
+
                     (el as HTMLElement).style.transform = `
                       perspective(${perspective}px)
                       translateX(${xOffset * elIndex}px)
                       rotateY(${rotationY}deg)
                     `;
 
-                    const elIsSelected = reversedVersions[elIndex].id === currentVersionId;
+                    const elIsSelected = reversedVersions[elIndex]?.id === currentVersionId;
                     (el as HTMLElement).style.zIndex = elIsSelected ? `${totalVersions + 1}` : `${totalVersions - elIndex}`;
                 });
             }}
