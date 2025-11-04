@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import type { Version } from "@/lib/types";
-import { analyzeComplaintAndSuggestCorrection } from "@/ai/flows/analyze-complaint-and-suggest-correction";
 import { StoryEditor } from "./StoryEditor";
 import { VersionHistory } from "./VersionHistory";
 import { Header } from "./Header";
@@ -29,68 +28,39 @@ export function StoryDoctorClient() {
   const [currentVersionId, setCurrentVersionId] = useState<string | null>(null);
   const [history, setHistory] = useState<Version[]>([]);
   const [approvedHistory, setApprovedHistory] = useState<Version[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
   
-  useEffect(() => {
-    // This effect now handles adding new versions to the history, including the original
-    if (currentStory.cause && currentStory.correction && !isLoading) {
-      const newVersion: Version = {
-        id: crypto.randomUUID(),
-        ...currentStory,
-      };
-
-      // If it's a new analysis, clear old history for that complaint
-      const isNewAnalysis = !history.some(v => v.complaint === newVersion.complaint);
-      
-      const newHistory = isNewAnalysis 
-        ? [newVersion] 
-        : [newVersion, ...history.filter(v => v.id !== currentVersionId)];
-      
-      // Prevent adding exact duplicates
-      if (!history.some(v => v.complaint === newVersion.complaint && v.cause === newVersion.cause && v.correction === newVersion.correction)) {
-        setHistory(newHistory);
-        setCurrentVersionId(newVersion.id);
-      } else if (isNewAnalysis) {
-        setHistory([newVersion]);
-        setCurrentVersionId(newVersion.id);
-      }
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentStory.cause, currentStory.correction, isLoading]);
-
-  const handleAnalyze = async () => {
-    if (!currentStory.complaint) {
+  const handleCreateNewVersion = (story: Omit<Version, "id">) => {
+    if (!story.complaint || !story.cause || !story.correction) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "Please enter a complaint to analyze.",
+        description: "Please fill out all fields to create a work order.",
       });
       return;
     }
-
-    setIsLoading(true);
-    // Clear everything except the complaint for a new analysis
-    setCurrentStory(prev => ({ complaint: prev.complaint, cause: "", correction: "" }));
-    // Clear previous history for this new complaint session
-    setHistory([]);
+  
+    const newVersion: Version = {
+      id: crypto.randomUUID(),
+      ...story,
+    };
+  
+    const isNewAnalysis = !history.some(v => v.complaint === newVersion.complaint);
     
-    try {
-      const result = await analyzeComplaintAndSuggestCorrection({
-        complaint: currentStory.complaint,
-      });
-      setCurrentStory((prev) => ({ ...prev, ...result }));
-    } catch (error) {
-      console.error("AI analysis failed:", error);
-      toast({
-        variant: "destructive",
-        title: "Analysis Failed",
-        description:
-          "Could not get a suggestion from the AI. Please try again.",
-      });
-    } finally {
-      setIsLoading(false);
+    const newHistory = isNewAnalysis 
+      ? [newVersion] 
+      : [newVersion, ...history.filter(v => v.id !== currentVersionId)];
+    
+    if (!history.some(v => v.complaint === newVersion.complaint && v.cause === newVersion.cause && v.correction === newVersion.correction)) {
+      setHistory(newHistory);
+      setCurrentVersionId(newVersion.id);
+      setCurrentStory(newVersion);
+    } else if (isNewAnalysis) {
+      setHistory([newVersion]);
+      setCurrentVersionId(newVersion.id);
+      setCurrentStory(newVersion);
     }
   };
+  
 
   const handleSubmit = () => {
     // Find the latest version, which should be at the top of the history stack
@@ -181,8 +151,7 @@ export function StoryDoctorClient() {
           <StoryEditor
             story={currentStory}
             setStory={setCurrentStory}
-            onAnalyze={handleAnalyze}
-            isLoading={isLoading}
+            onSubmit={handleCreateNewVersion}
             onCorrectionChange={handleCorrectionChange}
           />
         </div>
