@@ -125,13 +125,16 @@ export function StoryDoctorClient() {
     }
   
     let nextIndex;
-    // The history is ordered from newest to oldest.
-    // 'next' should go towards the end of the array (older versions).
-    // 'prev' should go towards the start of the array (newer versions).
     if (direction === 'next') {
-      nextIndex = (currentIndex + 1) % versionList.length;
+      nextIndex = currentIndex + 1;
+      if (nextIndex >= versionList.length) {
+        nextIndex = 0;
+      }
     } else {
-      nextIndex = (currentIndex - 1 + versionList.length) % versionList.length;
+      nextIndex = currentIndex - 1;
+      if (nextIndex < 0) {
+        nextIndex = versionList.length - 1;
+      }
     }
     onSelect(versionList[nextIndex]);
   };
