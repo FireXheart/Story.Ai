@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const initialStoryState: Omit<Version, "id"> = {
   complaint: "",
@@ -114,6 +115,25 @@ export function StoryDoctorClient() {
     setCurrentStory(newVersion);
   }
 
+  const navigateVersions = (direction: 'prev' | 'next', versionList: Version[], onSelect: (version: Version) => void) => {
+    if (versionList.length < 2) return;
+
+    const currentIndex = versionList.findIndex(v => v.id === currentVersionId);
+    if (currentIndex === -1 && versionList.length > 0) {
+      onSelect(versionList[0]);
+      return;
+    }
+
+    let nextIndex;
+    if (direction === 'next') {
+      nextIndex = (currentIndex + 1) % versionList.length;
+    } else {
+      nextIndex = (currentIndex - 1 + versionList.length) % versionList.length;
+    }
+    onSelect(versionList[nextIndex]);
+  };
+
+
   return (
     <div className="flex flex-col items-center min-h-screen">
       <Header />
@@ -137,13 +157,23 @@ export function StoryDoctorClient() {
       </div>
       
       <div className="relative w-full flex justify-center items-center">
-        <div className="absolute left-1/2 -translate-x-[350px]">
+        <div className="absolute left-1/2 -translate-x-[calc(50%+16rem)] flex items-center">
+            {history.length > 1 && (
+              <Button variant="ghost" size="icon" onClick={() => navigateVersions('prev', history, handleSelectVersion)}>
+                <ChevronLeft />
+              </Button>
+            )}
             <VersionHistory
               versions={history}
               onSelectVersion={handleSelectVersion}
               currentVersionId={currentVersionId}
               side="left"
             />
+            {history.length > 1 && (
+              <Button variant="ghost" size="icon" onClick={() => navigateVersions('next', history, handleSelectVersion)}>
+                <ChevronRight />
+              </Button>
+            )}
         </div>
 
         <div className="z-10">
@@ -155,7 +185,12 @@ export function StoryDoctorClient() {
           />
         </div>
         
-        <div className="absolute right-1/2 translate-x-[350px]">
+        <div className="absolute right-1/2 translate-x-[calc(50%+16rem)] flex items-center">
+           {approvedHistory.length > 1 && (
+              <Button variant="ghost" size="icon" onClick={() => navigateVersions('prev', approvedHistory, handleSelectApprovedVersion)}>
+                <ChevronLeft />
+              </Button>
+            )}
           <VersionHistory
             versions={approvedHistory}
             onSelectVersion={handleSelectApprovedVersion}
@@ -163,6 +198,11 @@ export function StoryDoctorClient() {
             side="right"
             label="Approved W.O."
           />
+           {approvedHistory.length > 1 && (
+              <Button variant="ghost" size="icon" onClick={() => navigateVersions('next', approvedHistory, handleSelectApprovedVersion)}>
+                <ChevronRight />
+              </Button>
+            )}
         </div>
       </div>
     </div>
