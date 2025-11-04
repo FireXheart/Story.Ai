@@ -18,7 +18,7 @@ function VersionCard({ label, isVisible, side }: { label: string, isVisible: boo
         )}>
              <div className="absolute inset-0 bg-card"></div>
              <span className={cn(
-                "absolute text-muted-foreground text-lg transition-transform duration-300 w-full text-center opacity-0 group-hover/card:opacity-100",
+                "absolute text-muted-foreground text-lg transition-transform duration-300 w-full text-center",
                  side === 'right' ? "rotate-90" : "-rotate-90",
              )}>
                 {label}
@@ -91,7 +91,7 @@ export function VersionHistory({
         cards.forEach((el, index) => {
           const elIndex = Number(el.dataset.index) || 0;
           const { transform, zIndex } = getTransform(elIndex);
-          const elIsSelected = reversedVersions[elIndex]?.id === currentVersionId;
+          if (!reversedVersions[elIndex]) return;
 
           const distance = Math.abs(index - (x / width) * totalVersions);
           const fanoutFactor = Math.pow(distance, 1.5);
@@ -140,8 +140,20 @@ export function VersionHistory({
     >
       {reversedVersions.map((version, index) => {
         const { transform, zIndex } = getTransform(index);
-        const isOriginal = index === 0;
-        const cardLabel = side === 'left' ? (isOriginal ? "Original" : `${label} ${index}`) : `${label} ${index+1}`;
+        
+        let cardLabel = '';
+        if (side === 'left') {
+            if (index === 0) {
+                cardLabel = "Original";
+            } else if (index === totalVersions - 1) {
+                cardLabel = "Latest";
+            } else {
+                cardLabel = `${label} ${index}`;
+            }
+        } else {
+            cardLabel = `${label} ${index + 1}`;
+        }
+
 
         return (
           <div
