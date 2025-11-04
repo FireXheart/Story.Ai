@@ -117,14 +117,17 @@ export function StoryDoctorClient() {
 
   const navigateVersions = (direction: 'prev' | 'next', versionList: Version[], onSelect: (version: Version) => void) => {
     if (versionList.length < 2) return;
-
+  
     const currentIndex = versionList.findIndex(v => v.id === currentVersionId);
-    if (currentIndex === -1 && versionList.length > 0) {
+    if (currentIndex === -1) {
       onSelect(versionList[0]);
       return;
     }
-
+  
     let nextIndex;
+    // The history is ordered from newest to oldest.
+    // 'next' should go towards the end of the array (older versions).
+    // 'prev' should go towards the start of the array (newer versions).
     if (direction === 'next') {
       nextIndex = (currentIndex + 1) % versionList.length;
     } else {
@@ -157,7 +160,7 @@ export function StoryDoctorClient() {
       </div>
       
       <div className="relative w-full flex justify-center items-center">
-        <div className="absolute left-1/2 -translate-x-[calc(50%+16rem)] flex items-center space-x-2">
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 flex items-center space-x-2" style={{left: 'calc(50% - 28rem)'}}>
             {history.length > 1 && (
               <Button variant="ghost" size="icon" onClick={() => navigateVersions('prev', history, handleSelectVersion)}>
                 <ChevronLeft />
@@ -185,7 +188,7 @@ export function StoryDoctorClient() {
           />
         </div>
         
-        <div className="absolute right-1/2 translate-x-[calc(50%+16rem)] flex items-center space-x-2">
+        <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center space-x-2" style={{right: 'calc(50% - 28rem)'}}>
            {approvedHistory.length > 1 && (
               <Button variant="ghost" size="icon" onClick={() => navigateVersions('prev', approvedHistory, handleSelectApprovedVersion)}>
                 <ChevronLeft />
