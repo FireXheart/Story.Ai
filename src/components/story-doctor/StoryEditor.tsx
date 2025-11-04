@@ -49,11 +49,10 @@ export function StoryEditor({
   return (
     <Card className="w-80 h-auto shadow-lg flex flex-col p-4">
       <CardContent className="flex-1 space-y-4 text-left">
-        <div className="grid w-full gap-1">
+        <div className="grid w-full gap-1.5">
           <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
           <Textarea
             id="complaint"
-            placeholder=""
             value={story.complaint}
             onChange={(e) => setStory({ ...story, complaint: e.target.value })}
             rows={3}
@@ -61,7 +60,7 @@ export function StoryEditor({
           />
         </div>
         
-        <div className="grid w-full gap-1">
+        <div className="grid w-full gap-1.5">
           <Label htmlFor="cause" className="font-bold">Cause:</Label>
           <Input
             id="cause"
@@ -72,7 +71,7 @@ export function StoryEditor({
            />
         </div>
 
-        <div className="grid w-full gap-1">
+        <div className="grid w-full gap-1.5">
           <Label htmlFor="correction" className="font-bold">Correction:</Label>
           <Input
             id="correction"
