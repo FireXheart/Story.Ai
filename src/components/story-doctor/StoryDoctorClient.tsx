@@ -116,7 +116,7 @@ export function StoryDoctorClient() {
   }
 
   return (
-    <div className="flex flex-col items-center min-h-screen pt-8">
+    <div className="flex flex-col items-center min-h-screen">
       <Header />
       <div className="w-full max-w-xs mb-4">
         <Select>
