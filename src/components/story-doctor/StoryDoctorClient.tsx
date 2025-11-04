@@ -1,0 +1,127 @@
+"use client";
+
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import type { Version, LogEntry } from "@/lib/types";
+import { analyzeComplaintAndSuggestCorrection } from "@/ai/flows/analyze-complaint-and-suggest-correction";
+import { StoryEditor } from "./StoryEditor";
+import { VersionHistory } from "./VersionHistory";
+import { OperationLog } from "./OperationLog";
+import { CheckCircle, AlertCircle, FilePlus, Wand2, History, Trash2 } from "lucide-react";
+
+const initialStoryState: Omit<Version, "id"> = {
+  complaint: "",
+  cause: "",
+  correction: "",
+};
+
+export function StoryDoctorClient() {
+  const { toast } = useToast();
+  const [currentStory, setCurrentStory] =
+    useState<Omit<Version, "id">>(initialStoryState);
+  const [currentVersionId, setCurrentVersionId] = useState<string | null>(null);
+  const [history, setHistory] = useState<Version[]>([]);
+  const [logs, setLogs] = useState<LogEntry[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  const addLog = (message: string, icon: LogEntry["icon"]) => {
+    setLogs((prevLogs) => [
+      {
+        id: crypto.randomUUID(),
+        timestamp: new Date().toLocaleTimeString(),
+        message,
+        icon,
+      },
+      ...prevLogs,
+    ]);
+  };
+
+  const handleAnalyze = async () => {
+    if (!currentStory.complaint) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Please enter a complaint to analyze.",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    setCurrentStory(prev => ({ ...prev, cause: '', correction: '' }));
+    setCurrentVersionId(null);
+    addLog("Analyzing complaint...", Wand2);
+
+    try {
+      const result = await analyzeComplaintAndSuggestCorrection({
+        complaint: currentStory.complaint,
+      });
+      setCurrentStory((prev) => ({ ...prev, ...result }));
+      addLog("Analysis successful.", CheckCircle);
+    } catch (error) {
+      console.error("AI analysis failed:", error);
+      toast({
+        variant: "destructive",
+        title: "Analysis Failed",
+        description:
+          "Could not get a suggestion from the AI. Please try again.",
+      });
+      addLog("Analysis failed.", AlertCircle);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleAccept = () => {
+    const newVersion: Version = {
+      id: crypto.randomUUID(),
+      ...currentStory,
+    };
+    setHistory((prev) => [newVersion, ...prev]);
+    addLog(`Version ${history.length + 1} saved.`, FilePlus);
+    setCurrentStory(initialStoryState);
+    setCurrentVersionId(null);
+  };
+
+  const handleClear = () => {
+    setCurrentStory(initialStoryState);
+    setCurrentVersionId(null);
+    addLog("Editor cleared.", Trash2);
+  };
+
+  const handleSelectVersion = (version: Version) => {
+    setCurrentStory({
+      complaint: version.complaint,
+      cause: version.cause,
+      correction: version.correction,
+    });
+    setCurrentVersionId(version.id);
+    const index = history.findIndex(v => v.id === version.id);
+    const displayIndex = history.length - index;
+    addLog(`Loaded Version ${displayIndex}.`, History);
+  };
+
+  return (
+    <div className="container mx-auto p-4 sm:p-6 lg:p-8">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+        <div className="xl:col-span-2">
+          <StoryEditor
+            story={currentStory}
+            setStory={setCurrentStory}
+            onAnalyze={handleAnalyze}
+            onAccept={handleAccept}
+            onClear={handleClear}
+            isLoading={isLoading}
+          />
+        </div>
+        <div className="space-y-6">
+          <VersionHistory
+            versions={history}
+            onSelectVersion={handleSelectVersion}
+            currentVersionId={currentVersionId}
+          />
+          <OperationLog logs={logs} />
+        </div>
+      </div>
+    </div>
+  );
+}
