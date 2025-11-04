@@ -11,8 +11,8 @@ interface VersionHistoryProps {
 
 function VersionCard({ label }: { label: string }) {
     return (
-        <div className="w-24 h-36 bg-card border rounded-lg shadow-md flex items-center justify-center">
-            <span className="text-muted-foreground -rotate-90" style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}>
+        <div className="w-80 h-96 bg-card border rounded-lg shadow-md flex items-center justify-center">
+            <span className="text-muted-foreground text-2xl">
                 {label}
             </span>
         </div>
@@ -31,8 +31,8 @@ export function VersionHistory({
   const containerStyle: React.CSSProperties = {
     transformStyle: 'preserve-3d',
     perspective: '1000px',
-    width: '96px', 
-    height: '144px',
+    width: '320px', 
+    height: '384px',
   };
 
   if (versions.length === 0) {
