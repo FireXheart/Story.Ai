@@ -73,7 +73,7 @@ export function StoryEditor({
           <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
           <Input
             id="complaint"
-            placeholder=""
+            placeholder="e.g., Engine making a knocking sound"
             value={complaintText}
             onChange={(e) => setComplaintText(e.target.value)}
             className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
