@@ -8,12 +8,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Version } from "@/lib/types";
 import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
 
 interface StoryEditorProps {
   story: Omit<Version, "id">;
   setStory: (story: Omit<Version, "id">) => void;
   onAnalyze: () => void;
   isLoading: boolean;
+  onCorrectionChange: (newCorrection: string) => void;
 }
 
 export function StoryEditor({
@@ -21,13 +23,26 @@ export function StoryEditor({
   setStory,
   onAnalyze,
   isLoading,
+  onCorrectionChange,
 }: StoryEditorProps) {
+  const [correctionText, setCorrectionText] = useState(story.correction);
+
+  useEffect(() => {
+    setCorrectionText(story.correction);
+  }, [story.correction]);
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       onAnalyze();
     }
   };
+
+  const handleCorrectionBlur = () => {
+    if (correctionText !== story.correction) {
+        onCorrectionChange(correctionText);
+    }
+  }
 
   return (
     <Card className="w-80 h-auto shadow-lg flex flex-col p-4">
@@ -57,7 +72,7 @@ export function StoryEditor({
               id="cause"
               value={story.cause}
               readOnly
-              className="text-sm border-b border-gray-300 focus:outline-none bg-transparent"
+              className="text-sm border-b border-gray-300 focus:outline-none bg-transparent w-full"
              />
           )}
         </div>
@@ -71,11 +86,10 @@ export function StoryEditor({
            ) : (
             <input
               id="correction"
-              value={story.correction}
-              onChange={(e) =>
-                setStory({ ...story, correction: e.target.value })
-              }
-              className="text-sm border-b border-gray-300 focus:outline-none bg-transparent"
+              value={correctionText}
+              onChange={(e) => setCorrectionText(e.target.value)}
+              onBlur={handleCorrectionBlur}
+              className="text-sm border-b border-gray-300 focus:outline-none bg-transparent w-full"
             />
            )}
         </div>

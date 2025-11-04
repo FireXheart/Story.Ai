@@ -30,20 +30,33 @@ export function StoryDoctorClient() {
   const [history, setHistory] = useState<Version[]>([]);
   const [approvedHistory, setApprovedHistory] = useState<Version[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-
+  
   useEffect(() => {
+    // This effect now handles adding new versions to the history, including the original
     if (currentStory.cause && currentStory.correction && !isLoading) {
       const newVersion: Version = {
         id: crypto.randomUUID(),
         ...currentStory,
       };
-      // Prevent adding duplicates to history
+
+      // If it's a new analysis, clear old history for that complaint
+      const isNewAnalysis = !history.some(v => v.complaint === newVersion.complaint);
+      
+      const newHistory = isNewAnalysis 
+        ? [newVersion] 
+        : [newVersion, ...history.filter(v => v.id !== currentVersionId)];
+      
+      // Prevent adding exact duplicates
       if (!history.some(v => v.complaint === newVersion.complaint && v.cause === newVersion.cause && v.correction === newVersion.correction)) {
-        setHistory(prev => [newVersion, ...prev]);
+        setHistory(newHistory);
+        setCurrentVersionId(newVersion.id);
+      } else if (isNewAnalysis) {
+        setHistory([newVersion]);
         setCurrentVersionId(newVersion.id);
       }
     }
-  }, [currentStory.cause, currentStory.correction, isLoading, history, currentStory]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentStory.cause, currentStory.correction, isLoading]);
 
   const handleAnalyze = async () => {
     if (!currentStory.complaint) {
@@ -56,8 +69,10 @@ export function StoryDoctorClient() {
     }
 
     setIsLoading(true);
-    // Keep complaint, but clear cause and correction for new analysis
-    setCurrentStory(prev => ({ ...initialStoryState, complaint: prev.complaint }));
+    // Clear everything except the complaint for a new analysis
+    setCurrentStory(prev => ({ complaint: prev.complaint, cause: "", correction: "" }));
+    // Clear previous history for this new complaint session
+    setHistory([]);
     
     try {
       const result = await analyzeComplaintAndSuggestCorrection({
@@ -77,23 +92,23 @@ export function StoryDoctorClient() {
     }
   };
 
-  const handleAccept = () => {
-    if (currentVersionId) {
-      const versionToApprove = history.find(v => v.id === currentVersionId);
-      if (versionToApprove) {
-        setApprovedHistory((prev) => [versionToApprove, ...prev]);
-        setHistory(prev => prev.filter(v => v.id !== currentVersionId));
+  const handleSubmit = () => {
+    // Find the latest version, which should be at the top of the history stack
+    const latestVersion = history[0];
+    
+    if (latestVersion) {
+        setApprovedHistory((prev) => [latestVersion, ...prev]);
+        
+        // Clear the editor and the history for a new entry
         setCurrentStory(initialStoryState);
+        setHistory([]);
         setCurrentVersionId(null);
-      }
-    } else if (currentStory.complaint && currentStory.cause) {
-        const newVersion: Version = {
-            id: crypto.randomUUID(),
-            ...currentStory,
-        };
-        setApprovedHistory((prev) => [newVersion, ...prev]);
-        setCurrentStory(initialStoryState);
-        setCurrentVersionId(null);
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Submission Failed",
+            description: "No work order to submit.",
+        });
     }
   };
 
@@ -107,6 +122,7 @@ export function StoryDoctorClient() {
   };
   
   const handleSelectApprovedVersion = (version: Version) => {
+    // This function can be used to view approved versions, but not edit them
     setCurrentStory({
       complaint: version.complaint,
       cause: version.cause,
@@ -114,6 +130,20 @@ export function StoryDoctorClient() {
     });
     setCurrentVersionId(version.id);
   };
+
+  const handleCorrectionChange = (newCorrection: string) => {
+    const newVersion: Version = {
+        id: crypto.randomUUID(),
+        complaint: currentStory.complaint,
+        cause: currentStory.cause,
+        correction: newCorrection,
+    };
+
+    // Add new version to the top of the history
+    setHistory(prev => [newVersion, ...prev.filter(v => v.id !== currentVersionId)]);
+    setCurrentVersionId(newVersion.id);
+    setCurrentStory(newVersion);
+  }
 
   return (
     <div className="flex flex-col items-center min-h-screen pt-8">
@@ -134,12 +164,12 @@ export function StoryDoctorClient() {
         <Button variant="link" className="text-muted-foreground hover:text-primary">Edit</Button>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
         <Button variant="link" className="text-muted-foreground hover:text-primary">Suggest Alt.</Button>
-        <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleAccept}>Approve</Button>
+        <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleSubmit}>Approve</Button>
       </div>
       
       <div className="relative w-full flex justify-center items-start h-96">
         <div className="absolute left-1/2 -translate-x-[250px]" style={{ transformStyle: 'preserve-3d', perspective: '1000px' }}>
-          <VersionHistory
+            <VersionHistory
               versions={history}
               onSelectVersion={handleSelectVersion}
               currentVersionId={currentVersionId}
@@ -153,6 +183,7 @@ export function StoryDoctorClient() {
             setStory={setCurrentStory}
             onAnalyze={handleAnalyze}
             isLoading={isLoading}
+            onCorrectionChange={handleCorrectionChange}
           />
         </div>
         
