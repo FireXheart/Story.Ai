@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -12,7 +11,6 @@ interface StoryEditorProps {
   story: Omit<Version, "id">;
   setStory: (story: Omit<Version, "id">) => void;
   onAnalyze: () => void;
-  onAccept: () => void;
   onClear: () => void;
   isLoading: boolean;
 }

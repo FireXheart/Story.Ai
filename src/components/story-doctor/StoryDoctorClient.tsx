@@ -8,7 +8,7 @@ import { StoryEditor } from "./StoryEditor";
 import { VersionHistory } from "./VersionHistory";
 import { OperationLog } from "./OperationLog";
 import { Header } from "./Header";
-import { CheckCircle, AlertCircle, FilePlus, Wand2, History, Trash2, Edit, Save, FileQuestion } from "lucide-react";
+import { CheckCircle, AlertCircle, FilePlus, Wand2, History, Trash2 } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -110,7 +110,7 @@ export function StoryDoctorClient() {
   };
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-col items-center min-h-screen pt-8">
       <Header />
       <div className="w-full max-w-xs mb-4">
         <Select>
@@ -129,9 +129,9 @@ export function StoryDoctorClient() {
         <Button variant="link" className="text-muted-foreground hover:text-primary">Rewrite</Button>
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleAccept}>Approve</Button>
       </div>
-
-      <div className="relative w-full flex justify-center items-center h-96">
-        <div className="absolute left-0">
+      
+      <div className="relative w-full flex justify-center items-start h-96">
+        <div className="absolute left-1/2 -translate-x-[250px]">
           <VersionHistory
               versions={history}
               onSelectVersion={handleSelectVersion}
@@ -140,18 +140,17 @@ export function StoryDoctorClient() {
             />
         </div>
 
-        <div className="z-20">
+        <div className="z-10">
           <StoryEditor
             story={currentStory}
             setStory={setCurrentStory}
             onAnalyze={handleAnalyze}
-            onAccept={handleAccept}
             onClear={handleClear}
             isLoading={isLoading}
           />
         </div>
         
-        <div className="absolute right-0">
+        <div className="absolute right-1/2 translate-x-[250px]">
           <VersionHistory
             versions={[]}
             onSelectVersion={() => {}}

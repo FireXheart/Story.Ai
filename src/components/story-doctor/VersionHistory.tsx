@@ -10,13 +10,14 @@ interface VersionHistoryProps {
 
 function VersionCard({ label }: { label: string }) {
     return (
-        <div className="w-24 h-36 bg-card border rounded-lg shadow-md flex items-center justify-center -rotate-90 origin-center">
-            <span className="text-muted-foreground -rotate-180 transform-gpu" style={{ writingMode: 'vertical-rl' }}>
+        <div className="w-24 h-36 bg-card border rounded-lg shadow-md flex items-center justify-center">
+            <span className="text-muted-foreground -rotate-90" style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}>
                 {label}
             </span>
         </div>
     );
 }
+
 
 export function VersionHistory({
   versions,
@@ -25,15 +26,18 @@ export function VersionHistory({
   side,
 }: VersionHistoryProps) {
 
-  const perspective = side === 'left' ? '800px' : '-800px';
-  const rotateY = side === 'left' ? '-45deg' : '45deg';
-  const translateX = side === 'left' ? '-50%' : '50%';
+  const containerStyle: React.CSSProperties = {
+    transformStyle: 'preserve-3d',
+    perspective: '1000px',
+    width: '96px', 
+    height: '144px',
+  };
 
   if (versions.length === 0) {
       if (side === 'left') {
         return (
-             <div style={{ transform: `perspective(${perspective}) rotateY(${rotateY}) translateX(${translateX})`, transformStyle: 'preserve-3d' }}>
-                <div style={{ transform: `translateZ(0px)` }}>
+             <div style={containerStyle}>
+                <div style={{ transform: `rotateY(30deg)` }}>
                     <VersionCard label="Original" />
                 </div>
             </div>
@@ -42,24 +46,33 @@ export function VersionHistory({
       return null;
   }
 
+  const baseRotation = side === 'left' ? 30 : -30;
+
   return (
-    <div className="relative w-24 h-48" style={{ transform: `perspective(${perspective}) rotateY(${rotateY}) translateX(${translateX})`, transformStyle: 'preserve-3d' }}>
-      {versions.map((version, index) => (
-        <div
-          key={version.id}
-          onClick={() => onSelectVersion(version)}
-          className={cn(
-            "absolute w-full h-full cursor-pointer transition-all duration-300 ease-in-out",
-            version.id === currentVersionId && "ring-2 ring-primary rounded-lg"
-          )}
-          style={{
-            transform: `translateZ(${index * -20}px)`,
-            zIndex: versions.length - index,
-          }}
-        >
-          <VersionCard label={side === 'left' ? `Version ${versions.length - index}` : `Version ${index + 1}`} />
-        </div>
-      ))}
+    <div style={containerStyle}>
+      {versions.map((version, index) => {
+        const isSelected = version.id === currentVersionId;
+        const zIndex = versions.length - index;
+        const offset = index * -15;
+        const rotation = isSelected ? baseRotation -10 : baseRotation;
+        
+        return (
+          <div
+            key={version.id}
+            onClick={() => onSelectVersion(version)}
+            className={cn(
+              "absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out",
+              isSelected && "ring-2 ring-primary rounded-lg"
+            )}
+            style={{
+              transform: `translateX(${offset}px) translateZ(${offset}px) rotateY(${rotation}deg)`,
+              zIndex: zIndex,
+            }}
+          >
+            <VersionCard label={`Version ${versions.length - index}`} />
+          </div>
+        );
+      })}
     </div>
   );
 }
