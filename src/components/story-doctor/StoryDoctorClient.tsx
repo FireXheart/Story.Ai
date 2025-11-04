@@ -136,8 +136,8 @@ export function StoryDoctorClient() {
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleSubmit}>Approve</Button>
       </div>
       
-      <div className="relative w-full flex justify-center items-start">
-        <div className="absolute left-1/2 -translate-x-[350px]" style={{ transformStyle: 'preserve-3d', perspective: '1000px' }}>
+      <div className="relative w-full flex justify-center items-center">
+        <div className="absolute left-1/2 -translate-x-[350px]">
             <VersionHistory
               versions={history}
               onSelectVersion={handleSelectVersion}
@@ -155,7 +155,7 @@ export function StoryDoctorClient() {
           />
         </div>
         
-        <div className="absolute right-1/2 translate-x-[350px]" style={{ transformStyle: 'preserve-3d', perspective: '1000px' }}>
+        <div className="absolute right-1/2 translate-x-[350px]">
           <VersionHistory
             versions={approvedHistory}
             onSelectVersion={handleSelectApprovedVersion}

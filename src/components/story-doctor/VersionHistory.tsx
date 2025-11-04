@@ -9,20 +9,22 @@ interface VersionHistoryProps {
   label?: string;
 }
 
-function VersionCard({ label }: { label: string }) {
+function VersionCard({ label, isVisible, side }: { label: string, isVisible: boolean, side: 'left' | 'right' }) {
     return (
-        <div className="w-72 h-80 bg-card border rounded-lg shadow-md flex items-center justify-center relative overflow-hidden group">
-             <div className="absolute inset-0 bg-card opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <span className="text-muted-foreground text-2xl z-10 opacity-100 group-hover:opacity-0 transition-opacity duration-300">
-                {label.startsWith("W.O") ? `W.O. ${label.split(' ')[1]}`.substring(0, 4) : "Orig."}
-            </span>
-            <span className="absolute inset-0 flex items-center justify-center text-accent-foreground text-2xl font-bold z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+        <div className={cn(
+            "w-72 h-80 bg-card border rounded-lg shadow-md flex items-center justify-center relative overflow-hidden transition-all duration-300",
+            !isVisible && "opacity-0"
+        )}>
+             <div className="absolute inset-0 bg-card"></div>
+             <span className={cn(
+                "absolute text-muted-foreground text-lg transition-transform duration-300 w-full text-center",
+                side === 'left' ? "rotate-90" : "-rotate-90",
+             )}>
                 {label}
             </span>
         </div>
     );
 }
-
 
 export function VersionHistory({
   versions,
@@ -33,14 +35,19 @@ export function VersionHistory({
 }: VersionHistoryProps) {
 
   const containerStyle: React.CSSProperties = {
-    transformStyle: 'preserve-3d',
-    perspective: '1000px',
     width: '288px', 
     height: '320px',
+    position: 'relative'
   };
 
   if (versions.length === 0) {
-      return null;
+      return (
+        <div style={containerStyle}>
+            <div className="absolute inset-0">
+                <VersionCard label={label.startsWith("Approved") ? "Approved" : "History"} isVisible={false} side={side} />
+            </div>
+        </div>
+      );
   }
 
   const reversedVersions = [...versions].reverse();
@@ -49,32 +56,34 @@ export function VersionHistory({
     <div className="relative group/history" style={containerStyle}>
       {reversedVersions.map((version, index) => {
         const isSelected = version.id === currentVersionId;
-        const zIndex = reversedVersions.length - index;
+        const zIndex = isSelected ? reversedVersions.length + 1 : reversedVersions.length - index;
         
         const totalVersions = reversedVersions.length;
-        const depthFactor = 25; 
-        
-        const centerIndex = Math.floor(totalVersions / 2);
-        const staggerOffset = (index - centerIndex) * depthFactor;
+        const perspective = 1000;
+        const xOffset = side === 'left' ? -60 : 60;
+        const rotationY = side === 'left' ? 45 : -45;
 
-        let rotation = isSelected ? 0 : (side === 'left' ? 30 : -30);
-        if (isSelected) {
-            rotation = side === 'left' ? 15 : -15;
-        }
-
+        // Base transform for each card
         const baseTransform = `
-            translateX(${staggerOffset}px) 
-            translateZ(${-Math.abs(staggerOffset)}px)
-            rotateY(${rotation}deg)
+          perspective(${perspective}px)
+          translateX(${xOffset * index}px)
+          rotateY(${rotationY}deg)
         `;
 
-        const hoverTransform = `
-            translateX(${staggerOffset * 1.5}px)
-            translateZ(20px)
-            rotateY(${side === 'left' ? 10 : -10}deg)
+        // Hover transform for non-hovered cards
+        const groupHoverTransform = `
+            perspective(${perspective}px)
+            translateX(${xOffset * (index + 1)}px)
+            rotateY(${rotationY}deg)
+        `;
+
+        // Transform for the card that is being hovered
+        const selfHoverTransform = `
+            perspective(${perspective}px)
+            translateX(${xOffset * (index + 1)}px)
+            rotateY(0deg)
             scale(1.05)
         `;
-
 
         const isOriginal = index === 0;
         const cardLabel = side === 'left' && isOriginal ? "Original" : `${label} ${index}`;
@@ -85,22 +94,46 @@ export function VersionHistory({
             onClick={() => onSelectVersion(version)}
             className={cn(
               "absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out",
-              "group-hover/history:hover:!transform-none group-hover/history:hover:z-50",
-               isSelected && "ring-2 ring-primary rounded-lg"
+              isSelected && "ring-2 ring-primary rounded-lg",
+              "group-hover/history:transform-gpu" // Enable hardware acceleration on hover
             )}
             style={{
               transform: baseTransform,
-              zIndex: isSelected ? zIndex + 10 : zIndex,
+              zIndex: zIndex,
+            }}
+            onMouseEnter={(e) => {
+                const target = e.currentTarget;
+                const siblings = Array.from(target.parentElement?.children || []).filter(el => el !== target);
+                
+                // Apply group hover transform to all cards
+                siblings.forEach((el, i) => {
+                    (el as HTMLElement).style.transform = groupHoverTransform;
+                });
+                
+                // Apply self-hover transform to the hovered card
+                target.style.transform = selfHoverTransform;
+                target.style.zIndex = `${totalVersions + 2}`;
+
+            }}
+            onMouseLeave={(e) => {
+                const target = e.currentTarget;
+                const siblings = Array.from(target.parentElement?.children || []);
+
+                // Reset styles for all cards
+                siblings.forEach((el, i) => {
+                    const elIndex = reversedVersions.findIndex(v => v.id === el.getAttribute('key'));
+                    (el as HTMLElement).style.transform = `
+                      perspective(${perspective}px)
+                      translateX(${xOffset * elIndex}px)
+                      rotateY(${rotationY}deg)
+                    `;
+
+                    const elIsSelected = reversedVersions[elIndex].id === currentVersionId;
+                    (el as HTMLElement).style.zIndex = elIsSelected ? `${totalVersions + 1}` : `${totalVersions - elIndex}`;
+                });
             }}
           >
-            <style>
-              {`
-                .group\\/history:hover > div:hover {
-                    transform: ${hoverTransform} !important;
-                }
-              `}
-            </style>
-            <VersionCard label={cardLabel} />
+            <VersionCard label={cardLabel} isVisible={true} side={side} />
           </div>
         );
       })}
