@@ -14,7 +14,7 @@ interface StoryEditorProps {
   story: Omit<Version, "id">;
   setStory: (story: Omit<Version, "id">) => void;
   onSubmit: (story: Omit<Version, "id">) => void;
-  onCorrectionChange: (newCorrection: string, currentCause: string) => void;
+  onCorrectionChange: (newCorrection: string, currentCause: string, currentComplaint: string) => void;
 }
 
 export function StoryEditor({
@@ -23,14 +23,16 @@ export function StoryEditor({
   onSubmit,
   onCorrectionChange,
 }: StoryEditorProps) {
+  const [complaintText, setComplaintText] = useState(story.complaint);
   const [correctionText, setCorrectionText] = useState(story.correction);
   const [causeText, setCauseText] = useState(story.cause);
   const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
+    setComplaintText(story.complaint);
     setCorrectionText(story.correction);
     setCauseText(story.cause);
-  }, [story.correction, story.cause]);
+  }, [story.complaint, story.correction, story.cause]);
 
 
   const handleRefineCorrection = async () => {
@@ -38,11 +40,11 @@ export function StoryEditor({
         setIsProcessing(true);
         try {
             const result = await refineCorrection({ text: correctionText });
-            onCorrectionChange(result.refinedText, causeText);
+            onCorrectionChange(result.refinedText, causeText, complaintText);
         } catch (error) {
             console.error("Failed to refine correction:", error);
             // Fallback to original text if AI fails
-            onCorrectionChange(correctionText, causeText);
+            onCorrectionChange(correctionText, causeText, complaintText);
         } finally {
             setIsProcessing(false);
         }
@@ -58,7 +60,7 @@ export function StoryEditor({
 
   const handleSubmit = () => {
     onSubmit({
-      ...story,
+      complaint: complaintText,
       cause: causeText,
       correction: correctionText
     });
@@ -67,6 +69,16 @@ export function StoryEditor({
   return (
     <Card className="w-80 h-auto shadow-lg flex flex-col p-4">
       <CardContent className="flex-1 space-y-4 text-left p-0">
+        <div className="grid w-full gap-1.5">
+          <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
+          <Input
+            id="complaint"
+            placeholder=""
+            value={complaintText}
+            onChange={(e) => setComplaintText(e.target.value)}
+            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
+           />
+        </div>
         <div className="grid w-full gap-1.5">
           <Label htmlFor="cause" className="font-bold">Cause:</Label>
           <Input
