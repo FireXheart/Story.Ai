@@ -22,6 +22,13 @@ export function StoryEditor({
   onAnalyze,
   isLoading,
 }: StoryEditorProps) {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      onAnalyze();
+    }
+  };
+
   return (
     <Card className="w-80 h-auto shadow-lg flex flex-col p-4">
       <CardContent className="flex-1 space-y-4 text-left">
@@ -35,6 +42,7 @@ export function StoryEditor({
             rows={3}
             className="text-sm border-0 resize-none focus-visible:ring-0 p-0"
             onBlur={onAnalyze}
+            onKeyDown={handleKeyDown}
           />
         </div>
         
