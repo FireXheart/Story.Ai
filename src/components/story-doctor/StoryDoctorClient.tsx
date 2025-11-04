@@ -136,7 +136,7 @@ export function StoryDoctorClient() {
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleSubmit}>Approve</Button>
       </div>
       
-      <div className="relative w-full flex justify-center items-start h-[450px]">
+      <div className="relative w-full flex justify-center items-start">
         <div className="absolute left-1/2 -translate-x-[350px]" style={{ transformStyle: 'preserve-3d', perspective: '1000px' }}>
             <VersionHistory
               versions={history}
