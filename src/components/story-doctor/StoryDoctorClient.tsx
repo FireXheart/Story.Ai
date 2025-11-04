@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -46,16 +47,14 @@ export function StoryDoctorClient() {
   
     const isNewAnalysis = !history.some(v => v.complaint === newVersion.complaint);
     
+    // If it's a new complaint, start a new history. Otherwise, add to existing.
     const newHistory = isNewAnalysis 
       ? [newVersion] 
-      : [newVersion, ...history.filter(v => v.id !== currentVersionId)];
+      : [newVersion, ...history];
     
-    if (!history.some(v => v.complaint === newVersion.complaint && v.cause === newVersion.cause && v.correction === newVersion.correction)) {
+    // Only update if the content is actually different, or if it's a new complaint analysis.
+    if (isNewAnalysis || !history.some(v => v.complaint === newVersion.complaint && v.cause === newVersion.cause && v.correction === newVersion.correction)) {
       setHistory(newHistory);
-      setCurrentVersionId(newVersion.id);
-      setCurrentStory(newVersion);
-    } else if (isNewAnalysis) {
-      setHistory([newVersion]);
       setCurrentVersionId(newVersion.id);
       setCurrentStory(newVersion);
     }
@@ -109,8 +108,8 @@ export function StoryDoctorClient() {
         correction: newCorrection,
     };
 
-    // Add new version to the top of the history
-    setHistory(prev => [newVersion, ...prev.filter(v => v.id !== currentVersionId)]);
+    // Add new version to the top of the history without filtering
+    setHistory(prev => [newVersion, ...prev]);
     setCurrentVersionId(newVersion.id);
     setCurrentStory(newVersion);
   }
