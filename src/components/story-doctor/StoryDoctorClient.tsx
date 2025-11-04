@@ -28,6 +28,7 @@ export function StoryDoctorClient() {
     useState<Omit<Version, "id">>(initialStoryState);
   const [currentVersionId, setCurrentVersionId] = useState<string | null>(null);
   const [history, setHistory] = useState<Version[]>([]);
+  const [approvedHistory, setApprovedHistory] = useState<Version[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const handleAnalyze = async () => {
@@ -67,12 +68,21 @@ export function StoryDoctorClient() {
       id: crypto.randomUUID(),
       ...currentStory,
     };
-    setHistory((prev) => [newVersion, ...prev]);
+    setApprovedHistory((prev) => [newVersion, ...prev]);
     setCurrentStory(initialStoryState);
     setCurrentVersionId(null);
   };
 
   const handleSelectVersion = (version: Version) => {
+    setCurrentStory({
+      complaint: version.complaint,
+      cause: version.cause,
+      correction: version.correction,
+    });
+    setCurrentVersionId(version.id);
+  };
+  
+  const handleSelectApprovedVersion = (version: Version) => {
     setCurrentStory({
       complaint: version.complaint,
       cause: version.cause,
@@ -124,10 +134,11 @@ export function StoryDoctorClient() {
         
         <div className="absolute right-1/2 translate-x-[250px]" style={{ transformStyle: 'preserve-3d', perspective: '1000px' }}>
           <VersionHistory
-            versions={[]}
-            onSelectVersion={() => {}}
-            currentVersionId={null}
+            versions={approvedHistory}
+            onSelectVersion={handleSelectApprovedVersion}
+            currentVersionId={currentVersionId}
             side="right"
+            label="Approved W.O."
           />
         </div>
       </div>

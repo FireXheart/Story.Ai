@@ -6,6 +6,7 @@ interface VersionHistoryProps {
   onSelectVersion: (version: Version) => void;
   currentVersionId: string | null;
   side: 'left' | 'right';
+  label?: string;
 }
 
 function VersionCard({ label }: { label: string }) {
@@ -24,6 +25,7 @@ export function VersionHistory({
   onSelectVersion,
   currentVersionId,
   side,
+  label = "W.O."
 }: VersionHistoryProps) {
 
   const containerStyle: React.CSSProperties = {
@@ -47,7 +49,6 @@ export function VersionHistory({
         
         const totalVersions = versions.length;
         const depthFactor = 15;
-        const maxOffset = (totalVersions - 1) * depthFactor;
         
         // Stagger the cards from the center
         const centerIndex = Math.floor(totalVersions / 2);
@@ -78,7 +79,7 @@ export function VersionHistory({
               zIndex: isSelected ? zIndex + 10 : zIndex,
             }}
           >
-            <VersionCard label={`W.O. ${versions.length - index}`} />
+            <VersionCard label={`${label} ${versions.length - index}`} />
           </div>
         );
       })}
