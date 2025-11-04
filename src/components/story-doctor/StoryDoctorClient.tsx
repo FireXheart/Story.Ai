@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import type { Version } from "@/lib/types";
 import { analyzeComplaintAndSuggestCorrection } from "@/ai/flows/analyze-complaint-and-suggest-correction";
@@ -31,6 +31,20 @@ export function StoryDoctorClient() {
   const [approvedHistory, setApprovedHistory] = useState<Version[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
+  useEffect(() => {
+    if (currentStory.cause && currentStory.correction && !isLoading) {
+      const newVersion: Version = {
+        id: crypto.randomUUID(),
+        ...currentStory,
+      };
+      // Prevent adding duplicates to history
+      if (!history.some(v => v.complaint === newVersion.complaint && v.cause === newVersion.cause && v.correction === newVersion.correction)) {
+        setHistory(prev => [newVersion, ...prev]);
+        setCurrentVersionId(newVersion.id);
+      }
+    }
+  }, [currentStory.cause, currentStory.correction, isLoading]);
+
   const handleAnalyze = async () => {
     if (!currentStory.complaint) {
       toast({
@@ -42,9 +56,9 @@ export function StoryDoctorClient() {
     }
 
     setIsLoading(true);
+    // Keep complaint, but clear cause and correction for new analysis
     setCurrentStory(prev => ({ ...prev, cause: '', correction: '' }));
-    setCurrentVersionId(null);
-
+    
     try {
       const result = await analyzeComplaintAndSuggestCorrection({
         complaint: currentStory.complaint,
@@ -64,13 +78,23 @@ export function StoryDoctorClient() {
   };
 
   const handleAccept = () => {
-    const newVersion: Version = {
-      id: crypto.randomUUID(),
-      ...currentStory,
-    };
-    setApprovedHistory((prev) => [newVersion, ...prev]);
-    setCurrentStory(initialStoryState);
-    setCurrentVersionId(null);
+    if (currentVersionId) {
+      const versionToApprove = history.find(v => v.id === currentVersionId);
+      if (versionToApprove) {
+        setApprovedHistory((prev) => [versionToApprove, ...prev]);
+        setHistory(prev => prev.filter(v => v.id !== currentVersionId));
+        setCurrentStory(initialStoryState);
+        setCurrentVersionId(null);
+      }
+    } else if (currentStory.complaint && currentStory.cause) {
+        const newVersion: Version = {
+            id: crypto.randomUUID(),
+            ...currentStory,
+        };
+        setApprovedHistory((prev) => [newVersion, ...prev]);
+        setCurrentStory(initialStoryState);
+        setCurrentVersionId(null);
+    }
   };
 
   const handleSelectVersion = (version: Version) => {
