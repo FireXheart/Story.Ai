@@ -34,7 +34,7 @@ export function StoryEditor({
   }, [story.correction, story.cause]);
 
 
-  const handleCorrectionBlur = async () => {
+  const handleRefineCorrection = async () => {
     if (correctionText !== story.correction && correctionText.trim() !== '') {
         setIsProcessing(true);
         try {
@@ -50,6 +50,13 @@ export function StoryEditor({
     }
   }
 
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') {
+      event.preventDefault(); // prevent form submission
+      handleRefineCorrection();
+    }
+  };
+
   const handleSubmit = () => {
     onSubmit({
       ...story,
@@ -60,7 +67,7 @@ export function StoryEditor({
 
   return (
     <Card className="w-80 h-auto shadow-lg flex flex-col p-4">
-      <CardContent className="flex-1 space-y-4 text-left">
+      <CardContent className="flex-1 space-y-4 text-left p-0">
         <div className="grid w-full gap-1.5">
           <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
           <Textarea
@@ -90,7 +97,7 @@ export function StoryEditor({
             placeholder={isProcessing ? "Processing..." : ""}
             value={correctionText}
             onChange={(e) => setCorrectionText(e.target.value)}
-            onBlur={handleCorrectionBlur}
+            onKeyDown={handleKeyDown}
             disabled={isProcessing}
             className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
           />
