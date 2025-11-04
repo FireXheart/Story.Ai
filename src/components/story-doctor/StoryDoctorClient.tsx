@@ -43,7 +43,7 @@ export function StoryDoctorClient() {
         setCurrentVersionId(newVersion.id);
       }
     }
-  }, [currentStory.cause, currentStory.correction, isLoading]);
+  }, [currentStory.cause, currentStory.correction, isLoading, history, currentStory]);
 
   const handleAnalyze = async () => {
     if (!currentStory.complaint) {
@@ -57,7 +57,7 @@ export function StoryDoctorClient() {
 
     setIsLoading(true);
     // Keep complaint, but clear cause and correction for new analysis
-    setCurrentStory(prev => ({ ...prev, cause: '', correction: '' }));
+    setCurrentStory(prev => ({ ...initialStoryState, complaint: prev.complaint }));
     
     try {
       const result = await analyzeComplaintAndSuggestCorrection({
