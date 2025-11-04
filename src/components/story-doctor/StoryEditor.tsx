@@ -11,7 +11,6 @@ interface StoryEditorProps {
   story: Omit<Version, "id">;
   setStory: (story: Omit<Version, "id">) => void;
   onAnalyze: () => void;
-  onClear: () => void;
   isLoading: boolean;
 }
 
@@ -28,7 +27,7 @@ export function StoryEditor({
           <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
           <Textarea
             id="complaint"
-            placeholder="Lorem ipsum..."
+            placeholder="e.g. My car is making a weird rattling noise..."
             value={story.complaint}
             onChange={(e) => setStory({ ...story, complaint: e.target.value })}
             rows={3}

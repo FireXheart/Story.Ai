@@ -86,7 +86,7 @@ export function StoryDoctorClient() {
       ...currentStory,
     };
     setHistory((prev) => [newVersion, ...prev]);
-    addLog(`Version ${history.length + 1} saved.`, FilePlus);
+    addLog(`Work Order ${history.length + 1} saved.`, FilePlus);
     setCurrentStory(initialStoryState);
     setCurrentVersionId(null);
   };
@@ -106,7 +106,7 @@ export function StoryDoctorClient() {
     setCurrentVersionId(version.id);
     const index = history.findIndex(v => v.id === version.id);
     const displayIndex = history.length - index;
-    addLog(`Loaded Version ${displayIndex}.`, History);
+    addLog(`Loaded Work Order ${displayIndex}.`, History);
   };
 
   return (
@@ -115,10 +115,10 @@ export function StoryDoctorClient() {
       <div className="w-full max-w-xs mb-4">
         <Select>
           <SelectTrigger>
-            <SelectValue placeholder="W.O." />
+            <SelectValue placeholder="Work Order" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="wo">W.O.</SelectItem>
+            <SelectItem value="wo">Work Order</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -126,12 +126,12 @@ export function StoryDoctorClient() {
       <div className="flex items-center space-x-4 mb-8">
         <Button variant="link" className="text-muted-foreground hover:text-primary">Edit</Button>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
-        <Button variant="link" className="text-muted-foreground hover:text-primary">Rewrite</Button>
+        <Button variant="link" className="text-muted-foreground hover:text-primary">Suggest Alt.</Button>
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleAccept}>Approve</Button>
       </div>
       
       <div className="relative w-full flex justify-center items-start h-96">
-        <div className="absolute left-1/2 -translate-x-[250px]">
+        <div className="absolute left-1/2 -translate-x-[250px]" style={{ transformStyle: 'preserve-3d', perspective: '1000px' }}>
           <VersionHistory
               versions={history}
               onSelectVersion={handleSelectVersion}
@@ -145,12 +145,11 @@ export function StoryDoctorClient() {
             story={currentStory}
             setStory={setCurrentStory}
             onAnalyze={handleAnalyze}
-            onClear={handleClear}
             isLoading={isLoading}
           />
         </div>
         
-        <div className="absolute right-1/2 translate-x-[250px]">
+        <div className="absolute right-1/2 translate-x-[250px]" style={{ transformStyle: 'preserve-3d', perspective: '1000px' }}>
           <VersionHistory
             versions={[]}
             onSelectVersion={() => {}}

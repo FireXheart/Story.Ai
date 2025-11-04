@@ -38,7 +38,7 @@ export function VersionHistory({
         return (
              <div style={containerStyle}>
                 <div style={{ transform: `rotateY(30deg)` }}>
-                    <VersionCard label="Original" />
+                    <VersionCard label="Original W.O." />
                 </div>
             </div>
         )
@@ -49,12 +49,30 @@ export function VersionHistory({
   const baseRotation = side === 'left' ? 30 : -30;
 
   return (
-    <div style={containerStyle}>
+    <div className="relative" style={containerStyle}>
       {versions.map((version, index) => {
         const isSelected = version.id === currentVersionId;
         const zIndex = versions.length - index;
-        const offset = index * -15;
-        const rotation = isSelected ? baseRotation -10 : baseRotation;
+        
+        const totalVersions = versions.length;
+        const depthFactor = 15;
+        const maxOffset = (totalVersions - 1) * depthFactor;
+        
+        // Stagger the cards from the center
+        const centerIndex = Math.floor(totalVersions / 2);
+        const staggerOffset = (index - centerIndex) * depthFactor;
+
+        // Base rotation towards the center
+        let rotation = isSelected ? 0 : (side === 'left' ? 30 : -30);
+        if (isSelected) {
+            rotation = side === 'left' ? 15 : -15;
+        }
+
+        const transform = `
+            translateX(${staggerOffset}px) 
+            translateZ(${-Math.abs(staggerOffset)}px)
+            rotateY(${rotation}deg)
+        `;
         
         return (
           <div
@@ -65,11 +83,11 @@ export function VersionHistory({
               isSelected && "ring-2 ring-primary rounded-lg"
             )}
             style={{
-              transform: `translateX(${offset}px) translateZ(${offset}px) rotateY(${rotation}deg)`,
-              zIndex: zIndex,
+              transform: transform,
+              zIndex: isSelected ? zIndex + 10 : zIndex,
             }}
           >
-            <VersionCard label={`Version ${versions.length - index}`} />
+            <VersionCard label={`W.O. ${versions.length - index}`} />
           </div>
         );
       })}
