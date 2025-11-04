@@ -68,7 +68,7 @@ export function StoryEditor({
             placeholder=""
             value={causeText}
             onChange={(e) => setCauseText(e.target.value)}
-            className="text-sm border-0 border-b rounded-none resize-none focus:outline-none focus-visible:ring-0 p-0 h-auto"
+            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
            />
         </div>
 
@@ -80,7 +80,7 @@ export function StoryEditor({
             value={correctionText}
             onChange={(e) => setCorrectionText(e.target.value)}
             onBlur={handleCorrectionBlur}
-            className="text-sm border-0 border-b rounded-none resize-none focus:outline-none focus-visible:ring-0 p-0 h-auto"
+            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
           />
         </div>
       </CardContent>
