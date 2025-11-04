@@ -40,14 +40,15 @@ export function VersionHistory({
   }
 
   const baseRotation = side === 'left' ? 30 : -30;
+  const reversedVersions = [...versions].reverse();
 
   return (
     <div className="relative" style={containerStyle}>
-      {versions.map((version, index) => {
+      {reversedVersions.map((version, index) => {
         const isSelected = version.id === currentVersionId;
-        const zIndex = versions.length - index;
+        const zIndex = reversedVersions.length - index;
         
-        const totalVersions = versions.length;
+        const totalVersions = reversedVersions.length;
         const depthFactor = 15;
         
         // Stagger the cards from the center
@@ -66,8 +67,8 @@ export function VersionHistory({
             rotateY(${rotation}deg)
         `;
 
-        const isOriginal = index === versions.length - 1;
-        const cardLabel = side === 'left' && isOriginal ? "Original" : `${label} ${versions.length - index}`;
+        const isOriginal = index === 0;
+        const cardLabel = side === 'left' && isOriginal ? "Original" : `${label} ${index + 1}`;
         
         return (
           <div
