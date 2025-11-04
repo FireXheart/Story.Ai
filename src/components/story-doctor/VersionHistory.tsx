@@ -65,6 +65,9 @@ export function VersionHistory({
             translateZ(${-Math.abs(staggerOffset)}px)
             rotateY(${rotation}deg)
         `;
+
+        const isOriginal = index === versions.length - 1;
+        const cardLabel = side === 'left' && isOriginal ? "Original" : `${label} ${versions.length - index}`;
         
         return (
           <div
@@ -79,7 +82,7 @@ export function VersionHistory({
               zIndex: isSelected ? zIndex + 10 : zIndex,
             }}
           >
-            <VersionCard label={`${label} ${versions.length - index}`} />
+            <VersionCard label={cardLabel} />
           </div>
         );
       })}
