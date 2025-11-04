@@ -72,7 +72,7 @@ export function StoryEditor({
            )}
         </div>
       </CardContent>
-      <CardFooter className="flex justify-end p-0 pt-4">
+      <CardFooter className="flex justify-center p-0 pt-4">
         <Button onClick={onAnalyze}>Submit</Button>
       </CardFooter>
     </Card>
