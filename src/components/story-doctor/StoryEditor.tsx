@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { refineCorrection } from "@/ai/flows/refine-correction-flow";
+import { Textarea } from "@/components/ui/textarea";
 
 interface StoryEditorProps {
   story: Omit<Version, "id">;
@@ -71,12 +72,12 @@ export function StoryEditor({
       <CardContent className="flex-1 space-y-4 text-left p-0">
         <div className="grid w-full gap-1.5">
           <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
-          <Input
+          <Textarea
             id="complaint"
             placeholder="e.g., Engine making a knocking sound"
             value={complaintText}
             onChange={(e) => setComplaintText(e.target.value)}
-            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
+            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[40px] resize-none"
            />
         </div>
         <div className="grid w-full gap-1.5">
