@@ -22,7 +22,7 @@ export function StoryEditor({
 }: StoryEditorProps) {
   return (
     <Card className="w-80 h-auto shadow-lg flex flex-col p-4">
-      <CardContent className="flex-1 space-y-4">
+      <CardContent className="flex-1 space-y-4 text-left">
         <div className="grid w-full gap-1">
           <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
           <Textarea
