@@ -9,6 +9,7 @@ import type { Version } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
+import { refineCorrection } from "@/ai/flows/refine-correction-flow";
 
 interface StoryEditorProps {
   story: Omit<Version, "id">;
@@ -25,6 +26,7 @@ export function StoryEditor({
 }: StoryEditorProps) {
   const [correctionText, setCorrectionText] = useState(story.correction);
   const [causeText, setCauseText] = useState(story.cause);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     setCorrectionText(story.correction);
@@ -32,9 +34,19 @@ export function StoryEditor({
   }, [story.correction, story.cause]);
 
 
-  const handleCorrectionBlur = () => {
-    if (correctionText !== story.correction) {
-        onCorrectionChange(correctionText);
+  const handleCorrectionBlur = async () => {
+    if (correctionText !== story.correction && correctionText.trim() !== '') {
+        setIsProcessing(true);
+        try {
+            const result = await refineCorrection({ text: correctionText });
+            onCorrectionChange(result.refinedText);
+        } catch (error) {
+            console.error("Failed to refine correction:", error);
+            // Fallback to original text if AI fails
+            onCorrectionChange(correctionText);
+        } finally {
+            setIsProcessing(false);
+        }
     }
   }
 
@@ -75,10 +87,11 @@ export function StoryEditor({
           <Label htmlFor="correction" className="font-bold">Correction:</Label>
           <Input
             id="correction"
-            placeholder=""
+            placeholder={isProcessing ? "Processing..." : ""}
             value={correctionText}
             onChange={(e) => setCorrectionText(e.target.value)}
             onBlur={handleCorrectionBlur}
+            disabled={isProcessing}
             className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
           />
         </div>
