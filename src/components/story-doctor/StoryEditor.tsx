@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { Version } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
+import { Input } from "@/components/ui/input";
 
 interface StoryEditorProps {
   story: Omit<Version, "id">;
@@ -62,26 +63,24 @@ export function StoryEditor({
         
         <div className="grid w-full gap-1">
           <Label htmlFor="cause" className="font-bold">Cause:</Label>
-          <Textarea
+          <Input
             id="cause"
-            placeholder="e.g. Loose heat shield..."
+            placeholder=""
             value={causeText}
             onChange={(e) => setCauseText(e.target.value)}
-            rows={2}
-            className="text-sm border-0 resize-none focus-visible:ring-0 p-0"
+            className="text-sm border-0 border-b rounded-none resize-none focus-visible:ring-0 p-0 h-auto"
            />
         </div>
 
         <div className="grid w-full gap-1">
           <Label htmlFor="correction" className="font-bold">Correction:</Label>
-          <Textarea
+          <Input
             id="correction"
-            placeholder="e.g. Tighten or replace heat shield..."
+            placeholder=""
             value={correctionText}
             onChange={(e) => setCorrectionText(e.target.value)}
             onBlur={handleCorrectionBlur}
-            rows={2}
-            className="text-sm border-0 resize-none focus-visible:ring-0 p-0"
+            className="text-sm border-0 border-b rounded-none resize-none focus-visible:ring-0 p-0 h-auto"
           />
         </div>
       </CardContent>
