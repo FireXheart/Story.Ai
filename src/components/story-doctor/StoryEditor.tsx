@@ -7,7 +7,6 @@ import { Label } from "@/components/ui/label";
 import type { Version } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
-import { Input } from "@/components/ui/input";
 import { refineCorrection } from "@/ai/flows/refine-correction-flow";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -52,8 +51,8 @@ export function StoryEditor({
     }
   }
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter') {
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault(); // prevent form submission
       handleRefineCorrection();
     }
@@ -82,25 +81,25 @@ export function StoryEditor({
         </div>
         <div className="grid w-full gap-1.5">
           <Label htmlFor="cause" className="font-bold">Cause:</Label>
-          <Input
+          <Textarea
             id="cause"
             placeholder=""
             value={causeText}
             onChange={(e) => setCauseText(e.target.value)}
-            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
+            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[40px] resize-none"
            />
         </div>
 
         <div className="grid w-full gap-1.5">
           <Label htmlFor="correction" className="font-bold">Correction:</Label>
-          <Input
+          <Textarea
             id="correction"
             placeholder={isProcessing ? "Processing..." : ""}
             value={correctionText}
             onChange={(e) => setCorrectionText(e.target.value)}
             onKeyDown={handleKeyDown}
             disabled={isProcessing}
-            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
+            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[40px] resize-none"
           />
         </div>
       </CardContent>
