@@ -6,7 +6,7 @@ import {
 import { Label } from "@/components/ui/label";
 import type { Version } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { refineCorrection } from "@/ai/flows/refine-correction-flow";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -15,6 +15,18 @@ interface StoryEditorProps {
   setStory: (story: Omit<Version, "id">) => void;
   onSubmit: (story: Omit<Version, "id">) => void;
   onCorrectionChange: (newCorrection: string, currentCause: string, currentComplaint: string) => void;
+}
+
+const useAutoResizeTextarea = (value: string) => {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const textarea = ref.current;
+    if (textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    }
+  }, [value]);
+  return ref;
 }
 
 export function StoryEditor({
@@ -27,6 +39,10 @@ export function StoryEditor({
   const [correctionText, setCorrectionText] = useState(story.correction);
   const [causeText, setCauseText] = useState(story.cause);
   const [isProcessing, setIsProcessing] = useState(false);
+
+  const complaintRef = useAutoResizeTextarea(complaintText);
+  const causeRef = useAutoResizeTextarea(causeText);
+  const correctionRef = useAutoResizeTextarea(correctionText);
 
   useEffect(() => {
     setComplaintText(story.complaint);
@@ -72,34 +88,40 @@ export function StoryEditor({
         <div className="grid w-full gap-1.5">
           <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
           <Textarea
+            ref={complaintRef}
             id="complaint"
             placeholder="e.g., Engine making a knocking sound"
             value={complaintText}
             onChange={(e) => setComplaintText(e.target.value)}
-            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[40px] resize-none"
+            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[24px] resize-none overflow-hidden"
+            rows={1}
            />
         </div>
         <div className="grid w-full gap-1.5">
           <Label htmlFor="cause" className="font-bold">Cause:</Label>
           <Textarea
+            ref={causeRef}
             id="cause"
             placeholder=""
             value={causeText}
             onChange={(e) => setCauseText(e.target.value)}
-            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[40px] resize-none"
+            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[24px] resize-none overflow-hidden"
+            rows={1}
            />
         </div>
 
         <div className="grid w-full gap-1.5">
           <Label htmlFor="correction" className="font-bold">Correction:</Label>
           <Textarea
+            ref={correctionRef}
             id="correction"
             placeholder={isProcessing ? "Processing..." : ""}
             value={correctionText}
             onChange={(e) => setCorrectionText(e.target.value)}
             onKeyDown={handleKeyDown}
             disabled={isProcessing}
-            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[40px] resize-none"
+            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[24px] resize-none overflow-hidden"
+            rows={1}
           />
         </div>
       </CardContent>
