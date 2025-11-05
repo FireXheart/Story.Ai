@@ -4,8 +4,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
-  title: 'Garage.ai',
-  description: 'AI-powered car complaint analysis and correction',
+  title: 'Story.ai',
+  description: 'AI-powered complaint analysis and correction',
 };
 
 export default function RootLayout({
