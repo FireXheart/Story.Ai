@@ -208,7 +208,7 @@ export function StoryDoctorClient() {
             </div>
         </div>
 
-        <div className="mt-2">
+        <div className="mt-0">
             <OperationLineHistory versions={operationLines} onSelectVersion={() => {}} currentVersionId={null} />
         </div>
       </div>
