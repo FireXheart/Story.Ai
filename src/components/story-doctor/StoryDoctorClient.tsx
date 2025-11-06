@@ -241,7 +241,7 @@ export function StoryDoctorClient() {
         </div>
 
         {operationLines.length > 0 && (
-          <div className="relative group" style={{ top: '-200px' }}>
+          <div className="relative group" style={{ top: '-150px' }}>
               <OperationLineHistory versions={operationLines} onSelectVersion={handleSelectOperationLine} currentVersionId={selectedOperationLineId} />
               {operationLines.length > 1 && (
                   <>
