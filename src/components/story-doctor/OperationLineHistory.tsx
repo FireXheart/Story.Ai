@@ -68,11 +68,12 @@ export function OperationLineHistory({
     const zIndex = isSelected ? totalVersions + 1 : totalVersions - index;
     const scale = 1 - (totalVersions - 1 - index) * 0.05;
     
-    const yOffset = (index * -10);
+    const yOffset = (index * -40);
     const rotationX = -60;
 
     return {
-      transform: `translateY(${yOffset}px) scale(${scale}) rotateX(${rotationX}deg) rotateZ(90deg)`,
+      transform: `translateY(${yOffset}px) scale(${scale}) rotateX(${rotationX}deg)`,
+      transformOrigin: 'bottom center',
       zIndex
     };
   };
@@ -83,7 +84,7 @@ export function OperationLineHistory({
       style={containerStyle}
     >
       {reversedVersions.map((version, index) => {
-        const { transform, zIndex } = getTransform(index);
+        const { transform, transformOrigin, zIndex } = getTransform(index);
         const isSelected = version.id === currentVersionId;
 
         const cardLabel = `Operation line ${index + 1}`;
@@ -97,6 +98,7 @@ export function OperationLineHistory({
             className="absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out flex items-center justify-center"
             style={{
               transform,
+              transformOrigin,
               zIndex,
               willChange: 'transform, z-index'
             }}
