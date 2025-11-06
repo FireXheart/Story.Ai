@@ -64,30 +64,35 @@ export function StoryDoctorClient() {
     };
 
     setOperationLines(prev => [newOperationLine, ...prev]);
+    setSelectedOperationLineId(newOperationLine.id);
 
     // Reset the editor for a new entry
     setCurrentStory(initialStoryState);
     setWorkOrderHistory([]);
-    setSelectedOperationLineId(null);
   };
   
 
   const handleApprove = () => {
-    const latestVersion = workOrderHistory[0];
-    
-    if (latestVersion) {
-        setApprovedWorkOrders(prev => [latestVersion, ...prev]);
-        
-        // Don't add to operationLines here, it's already added on creation
+    const selectedOpLine = operationLines.find(op => op.id === selectedOperationLineId);
+
+    if (selectedOpLine) {
+        setApprovedWorkOrders(prev => [selectedOpLine.finalVersion, ...prev]);
+        setOperationLines(prev => prev.filter(op => op.id !== selectedOperationLineId));
         
         setCurrentStory(initialStoryState);
         setWorkOrderHistory([]);
         setSelectedOperationLineId(null);
-    } else {
+    } else if (workOrderHistory.length > 0) {
+        setApprovedWorkOrders(prev => [workOrderHistory[0], ...prev]);
+        setCurrentStory(initialStoryState);
+        setWorkOrderHistory([]);
+        setSelectedOperationLineId(null);
+    }
+    else {
         toast({
             variant: "destructive",
             title: "Approval Failed",
-            description: "No work order to approve.",
+            description: "No work order or operation line to approve.",
         });
     }
   };
@@ -99,9 +104,19 @@ export function StoryDoctorClient() {
         cause: currentCause,
         correction: newCorrection,
     };
-
-    setWorkOrderHistory(prev => [newVersion, ...prev]);
+    
+    const newHistory = [newVersion, ...workOrderHistory];
+    setWorkOrderHistory(newHistory);
     setCurrentStory(newVersion);
+
+    if (selectedOperationLineId) {
+        setOperationLines(prev => prev.map(opLine => {
+            if (opLine.id === selectedOperationLineId) {
+                return { ...opLine, finalVersion: newVersion, history: newHistory };
+            }
+            return opLine;
+        }));
+    }
   }
 
   const handleSelectVersion = (version: Version) => {
@@ -135,6 +150,23 @@ export function StoryDoctorClient() {
       setCurrentStory(workOrderHistory[prevIdx]);
     }
   };
+
+  const navigateOperationLine = (direction: 'prev' | 'next') => {
+    if (operationLines.length < 2) return;
+
+    const currentIdx = operationLines.findIndex(op => op.id === selectedOperationLineId);
+    
+    let nextIdx;
+    if (direction === 'next') {
+        nextIdx = (currentIdx + 1) % operationLines.length;
+    } else {
+        nextIdx = (currentIdx - 1 + operationLines.length) % operationLines.length;
+    }
+    
+    const nextOpLine = operationLines[nextIdx];
+    handleSelectOperationLine(nextOpLine);
+  };
+
 
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -206,11 +238,29 @@ export function StoryDoctorClient() {
           </div>
         </div>
 
-        {operationLines.length > 0 && (
-            <div className="relative" style={{ top: '-110px' }}>
-                <OperationLineHistory versions={operationLines} onSelectVersion={handleSelectOperationLine} currentVersionId={selectedOperationLineId} />
-            </div>
-        )}
+        <div className="relative group" style={{ top: '-110px' }}>
+            <OperationLineHistory versions={operationLines} onSelectVersion={handleSelectOperationLine} currentVersionId={selectedOperationLineId} />
+            {operationLines.length > 1 && (
+                <>
+                    <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="absolute left-1/2 -translate-x-[150%] bottom-8 rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={() => navigateOperationLine('prev')}
+                    >
+                        <ChevronLeft className="h-6 w-6" />
+                    </Button>
+                    <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="absolute right-1/2 translate-x-[150%] bottom-8 rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
+                        onClick={() => navigateOperationLine('next')}
+                    >
+                        <ChevronRight className="h-6 w-6" />
+                    </Button>
+                </>
+            )}
+        </div>
       </div>
     </div>
   );
