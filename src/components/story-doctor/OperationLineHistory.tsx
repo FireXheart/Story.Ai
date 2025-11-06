@@ -25,7 +25,7 @@ function OperationLineCard({
         )}>
              <div className="absolute inset-0 bg-card"></div>
              <span className={cn(
-                "absolute text-muted-foreground text-lg transition-transform duration-300 w-full text-center",
+                "absolute text-muted-foreground text-lg transition-transform duration-300 w-full text-center rotate-90",
              )}>
                 {label}
             </span>
