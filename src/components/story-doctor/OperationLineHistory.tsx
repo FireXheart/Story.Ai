@@ -19,7 +19,7 @@ function OperationLineCard({
 }) {
     return (
         <div className={cn(
-            "w-80 h-96 bg-card border rounded-lg shadow-md flex items-center justify-center relative overflow-hidden transition-all duration-300",
+            "w-96 h-[448px] bg-card border rounded-lg shadow-md flex items-center justify-center relative overflow-hidden transition-all duration-300",
             !isVisible && "opacity-0",
             isSelected && "ring-2 ring-primary ring-offset-2 ring-offset-background"
         )}>
@@ -41,8 +41,8 @@ export function OperationLineHistory({
 }: OperationLineHistoryProps) {
 
   const containerStyle: React.CSSProperties = {
-    width: '320px',
-    height: '384px',
+    width: '384px',
+    height: '448px',
     position: 'relative',
     perspective: '1000px'
   };
