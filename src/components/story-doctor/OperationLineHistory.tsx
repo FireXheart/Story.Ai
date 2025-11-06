@@ -25,7 +25,7 @@ function OperationLineCard({
         )}>
              <div className="absolute inset-0 bg-card"></div>
              <span className={cn(
-                "absolute text-muted-foreground text-lg transition-transform duration-300 w-full text-center rotate-90",
+                "absolute text-muted-foreground text-lg transition-transform duration-300 w-full text-center",
              )}>
                 {label}
             </span>
@@ -72,7 +72,7 @@ export function OperationLineHistory({
     const rotationX = -60;
 
     return {
-      transform: `translateY(${yOffset}px) scale(${scale}) rotateX(${rotationX}deg)`,
+      transform: `translateY(${yOffset}px) scale(${scale}) rotateX(${rotationX}deg) rotateZ(90deg)`,
       zIndex
     };
   };
