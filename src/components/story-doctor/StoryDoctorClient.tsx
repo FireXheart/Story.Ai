@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { OperationLineHistory } from "./OperationLineHistory";
 import { VersionHistory } from "./VersionHistory";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown } from "lucide-react";
 
 const initialStoryState: Omit<Version, "id"> = {
   complaint: "",
@@ -245,18 +245,18 @@ export function StoryDoctorClient() {
                     <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="absolute left-0 top-1/2 -translate-x-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={() => navigateOperationLine('prev')}
                     >
-                        <ChevronLeft className="h-6 w-6" />
+                        <ChevronUp className="h-6 w-6" />
                     </Button>
                     <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="absolute right-0 top-1/2 translate-x-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={() => navigateOperationLine('next')}
                     >
-                        <ChevronRight className="h-6 w-6" />
+                        <ChevronDown className="h-6 w-6" />
                     </Button>
                 </>
             )}
