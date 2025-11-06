@@ -245,7 +245,7 @@ export function StoryDoctorClient() {
                     <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="absolute left-1/2 -translate-x-[150%] bottom-8 rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute left-0 top-1/2 -translate-x-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={() => navigateOperationLine('prev')}
                     >
                         <ChevronLeft className="h-6 w-6" />
@@ -253,7 +253,7 @@ export function StoryDoctorClient() {
                     <Button 
                         variant="ghost" 
                         size="icon" 
-                        className="absolute right-1/2 translate-x-[150%] bottom-8 rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute right-0 top-1/2 translate-x-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={() => navigateOperationLine('next')}
                     >
                         <ChevronRight className="h-6 w-6" />
