@@ -238,7 +238,7 @@ export function StoryDoctorClient() {
           </div>
         </div>
 
-        <div className="relative group" style={{ top: '-110px' }}>
+        <div className="relative group" style={{ top: '-130px' }}>
             <OperationLineHistory versions={operationLines} onSelectVersion={handleSelectOperationLine} currentVersionId={selectedOperationLineId} />
             {operationLines.length > 1 && (
                 <>
@@ -252,7 +252,7 @@ export function StoryDoctorClient() {
                     </Button>
                     <Button 
                         variant="ghost" 
-                        size="icon" 
+                        size="icon" _
                         className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
                         onClick={() => navigateOperationLine('next')}
                     >
