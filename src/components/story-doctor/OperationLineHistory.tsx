@@ -26,6 +26,7 @@ function OperationLineCard({
              <div className="absolute inset-0 bg-card"></div>
              <span className={cn(
                 "absolute text-muted-foreground text-lg transition-transform duration-300 w-full text-center",
+                "transform rotate-180"
              )}>
                 {label}
             </span>
@@ -47,15 +48,27 @@ export function OperationLineHistory({
   };
 
   if (versions.length === 0) {
+      const mockVersions = [{ id: "placeholder" }];
       return (
-        <div style={containerStyle}>
-            <div className="absolute inset-0 flex items-center justify-center">
-                <OperationLineCard 
-                  label={"Operation line"} 
-                  isVisible={false}
-                  isSelected={false}
-                />
+        <div style={containerStyle} className="relative flex items-center justify-center">
+          {mockVersions.map((version, index) => (
+            <div
+              key={version.id}
+              className="absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out flex items-center justify-center"
+              style={{
+                transform: `translateY(-${30}px) scale(1) rotateX(60deg)`,
+                transformOrigin: 'bottom center',
+                zIndex: 1,
+                willChange: 'transform, z-index'
+              }}
+            >
+              <OperationLineCard
+                label={"Operation line 1"}
+                isVisible={true}
+                isSelected={false}
+              />
             </div>
+          ))}
         </div>
       );
   }
@@ -68,12 +81,12 @@ export function OperationLineHistory({
     const zIndex = isSelected ? totalVersions + 1 : totalVersions - index;
     const scale = 1 - (totalVersions - 1 - index) * 0.05;
     
-    const yOffset = (index * 40);
-    const rotationX = -60;
+    const yOffset = -(index * 10 + 30);
+    const rotationX = 60;
 
     return {
       transform: `translateY(${yOffset}px) scale(${scale}) rotateX(${rotationX}deg)`,
-      transformOrigin: 'top center',
+      transformOrigin: 'bottom center',
       zIndex
     };
   };
