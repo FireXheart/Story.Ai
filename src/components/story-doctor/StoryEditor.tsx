@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import type { Version } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState, useRef } from "react";
-import { refineCorrection } from "@/ai/flows/refine-correction-flow";
+import { refineCorrection } from "@/app/actions";
 import { Textarea } from "@/components/ui/textarea";
 
 interface StoryEditorProps {
