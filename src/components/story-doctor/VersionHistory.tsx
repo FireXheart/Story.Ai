@@ -29,7 +29,7 @@ function VersionCard({
              <div className="absolute inset-0 bg-card"></div>
              <span className={cn(
                 "absolute text-muted-foreground text-lg transition-transform duration-300 w-full text-center",
-                 side === 'left' ? "rotate-90" : "-rotate-90",
+                 "transform rotate-180",
              )}>
                 {label}
             </span>
