@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { OperationLineHistory } from "./OperationLineHistory";
 import { VersionHistory } from "./VersionHistory";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const initialStoryState: Omit<Version, "id"> = {
   complaint: "",
@@ -59,7 +60,7 @@ export function StoryDoctorClient() {
     
     if (latestVersion) {
         setApprovedWorkOrders(prev => [latestVersion, ...prev]);
-        setOperationLines(prev => [latestVersion, ...prev]);
+        setOperationLines(prev => [...operationLines, latestVersion]);
         setCurrentStory(initialStoryState);
         setWorkOrderHistory([]);
     } else {
@@ -92,6 +93,21 @@ export function StoryDoctorClient() {
       v.cause === currentStory.cause &&
       v.correction === currentStory.correction
   )?.id || workOrderHistory[0]?.id || null;
+
+  const navigateVersion = (direction: 'next' | 'prev') => {
+    if (workOrderHistory.length < 2) return;
+
+    const currentIdx = workOrderHistory.findIndex(v => v.id === currentVersionId);
+    if (currentIdx === -1) return;
+
+    if (direction === 'next') {
+      const nextIdx = Math.max(0, currentIdx - 1);
+      setCurrentStory(workOrderHistory[nextIdx]);
+    } else {
+      const prevIdx = Math.min(workOrderHistory.length - 1, currentIdx + 1);
+      setCurrentStory(workOrderHistory[prevIdx]);
+    }
+  };
 
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -126,13 +142,31 @@ export function StoryDoctorClient() {
                   label="W.O."
               />
           </div>
-          <div className="z-10">
-          <StoryEditor
-              story={currentStory}
-              setStory={setCurrentStory}
-              onSubmit={handleCreateNewVersion}
-              onCorrectionChange={handleCorrectionChange}
-          />
+          <div className="z-10 relative">
+            <Button 
+                variant="ghost" 
+                size="icon" 
+                className="absolute -left-16 top-1/2 -translate-y-1/2 rounded-full disabled:opacity-50"
+                onClick={() => navigateVersion('prev')}
+                disabled={workOrderHistory.length < 2}
+            >
+                <ChevronLeft className="h-6 w-6" />
+            </Button>
+            <StoryEditor
+                story={currentStory}
+                setStory={setCurrentStory}
+                onSubmit={handleCreateNewVersion}
+                onCorrectionChange={handleCorrectionChange}
+            />
+            <Button 
+                variant="ghost" 
+                size="icon" 
+                className="absolute -right-16 top-1/2 -translate-y-1/2 rounded-full disabled:opacity-50"
+                onClick={() => navigateVersion('next')}
+                disabled={workOrderHistory.length < 2}
+            >
+                <ChevronRight className="h-6 w-6" />
+            </Button>
           </div>
           <div className="absolute right-1/2 translate-x-1/2" style={{ transform: 'translateX(calc(50% + 20rem))' }}>
               <VersionHistory 
