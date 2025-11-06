@@ -2,9 +2,15 @@
 import type { Version } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+type OperationLine = {
+  id: string;
+  finalVersion: Version;
+  history: Version[];
+}
+
 interface OperationLineHistoryProps {
-  versions: Version[];
-  onSelectVersion: (version: Version) => void;
+  versions: OperationLine[];
+  onSelectVersion: (version: OperationLine) => void;
   currentVersionId: string | null;
 }
 

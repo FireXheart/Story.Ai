@@ -24,13 +24,20 @@ const initialStoryState: Omit<Version, "id"> = {
   correction: "",
 };
 
+type OperationLine = {
+  id: string;
+  finalVersion: Version;
+  history: Version[];
+}
+
 export function StoryDoctorClient() {
   const { toast } = useToast();
   const [currentStory, setCurrentStory] =
     useState<Omit<Version, "id">>(initialStoryState);
   const [workOrderHistory, setWorkOrderHistory] = useState<Version[]>([]);
   const [approvedWorkOrders, setApprovedWorkOrders] = useState<Version[]>([]);
-  const [operationLines, setOperationLines] = useState<Version[]>([]);
+  const [operationLines, setOperationLines] = useState<OperationLine[]>([]);
+  const [selectedOperationLineId, setSelectedOperationLineId] = useState<string | null>(null);
   
   const handleCreateNewVersion = (story: Omit<Version, "id">) => {
     if (!story.complaint || !story.cause || !story.correction) {
@@ -47,11 +54,21 @@ export function StoryDoctorClient() {
       ...story,
     };
   
-    setOperationLines((prev) => [newVersion, ...prev]);
+    const newWorkOrderHistory = [newVersion, ...workOrderHistory];
+    setWorkOrderHistory(newWorkOrderHistory);
+
+    const newOperationLine: OperationLine = {
+        id: crypto.randomUUID(),
+        finalVersion: newVersion,
+        history: newWorkOrderHistory,
+    };
+
+    setOperationLines(prev => [newOperationLine, ...prev]);
 
     // Reset the editor for a new entry
     setCurrentStory(initialStoryState);
     setWorkOrderHistory([]);
+    setSelectedOperationLineId(null);
   };
   
 
@@ -60,9 +77,12 @@ export function StoryDoctorClient() {
     
     if (latestVersion) {
         setApprovedWorkOrders(prev => [latestVersion, ...prev]);
-        setOperationLines(prev => [...operationLines, latestVersion]);
+        
+        // Don't add to operationLines here, it's already added on creation
+        
         setCurrentStory(initialStoryState);
         setWorkOrderHistory([]);
+        setSelectedOperationLineId(null);
     } else {
         toast({
             variant: "destructive",
@@ -88,17 +108,24 @@ export function StoryDoctorClient() {
     setCurrentStory(version);
   }
 
+  const handleSelectOperationLine = (opLine: OperationLine) => {
+    setWorkOrderHistory(opLine.history);
+    setCurrentStory(opLine.finalVersion);
+    setSelectedOperationLineId(opLine.id);
+  }
+
   const currentVersionId = workOrderHistory.find(v => 
-      v.complaint === currentStory.complaint &&
-      v.cause === currentStory.cause &&
-      v.correction === currentStory.correction
+      v.id === (currentStory as Version).id
   )?.id || workOrderHistory[0]?.id || null;
 
   const navigateVersion = (direction: 'next' | 'prev') => {
     if (workOrderHistory.length < 2) return;
 
     const currentIdx = workOrderHistory.findIndex(v => v.id === currentVersionId);
-    if (currentIdx === -1) return;
+    if (currentIdx === -1 && workOrderHistory.length > 0) {
+        setCurrentStory(workOrderHistory[0]);
+        return;
+    }
 
     if (direction === 'next') {
       const nextIdx = Math.max(0, currentIdx - 1);
@@ -180,8 +207,8 @@ export function StoryDoctorClient() {
         </div>
 
         {operationLines.length > 0 && (
-            <div className="relative" style={{ top: '-140px' }}>
-                <OperationLineHistory versions={operationLines} onSelectVersion={() => {}} currentVersionId={null} />
+            <div className="relative" style={{ top: '-110px' }}>
+                <OperationLineHistory versions={operationLines} onSelectVersion={handleSelectOperationLine} currentVersionId={selectedOperationLineId} />
             </div>
         )}
       </div>
