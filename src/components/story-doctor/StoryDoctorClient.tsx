@@ -180,7 +180,7 @@ export function StoryDoctorClient() {
         </div>
 
         {operationLines.length > 0 && (
-            <div className="relative" style={{ top: '-110px' }}>
+            <div className="relative" style={{ top: '-130px' }}>
                 <OperationLineHistory versions={operationLines} onSelectVersion={() => {}} currentVersionId={null} />
             </div>
         )}
