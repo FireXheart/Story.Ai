@@ -238,29 +238,31 @@ export function StoryDoctorClient() {
           </div>
         </div>
 
-        <div className="relative group" style={{ top: '-180px' }}>
-            <OperationLineHistory versions={operationLines} onSelectVersion={handleSelectOperationLine} currentVersionId={selectedOperationLineId} />
-            {operationLines.length > 1 && (
-                <>
-                    <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => navigateOperationLine('prev')}
-                    >
-                        <ChevronUp className="h-6 w-6" />
-                    </Button>
-                    <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
-                        onClick={() => navigateOperationLine('next')}
-                    >
-                        <ChevronDown className="h-6 w-6" />
-                    </Button>
-                </>
-            )}
-        </div>
+        {operationLines.length > 0 && (
+          <div className="relative group" style={{ top: '-180px' }}>
+              <OperationLineHistory versions={operationLines} onSelectVersion={handleSelectOperationLine} currentVersionId={selectedOperationLineId} />
+              {operationLines.length > 1 && (
+                  <>
+                      <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={() => navigateOperationLine('prev')}
+                      >
+                          <ChevronUp className="h-6 w-6" />
+                      </Button>
+                      <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={() => navigateOperationLine('next')}
+                      >
+                          <ChevronDown className="h-6 w-6" />
+                      </Button>
+                  </>
+              )}
+          </div>
+        )}
       </div>
     </div>
   );
