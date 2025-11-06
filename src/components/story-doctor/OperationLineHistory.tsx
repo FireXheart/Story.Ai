@@ -68,12 +68,12 @@ export function OperationLineHistory({
     const zIndex = isSelected ? totalVersions + 1 : totalVersions - index;
     const scale = 1 - (totalVersions - 1 - index) * 0.05;
     
-    const yOffset = (index * -40);
+    const yOffset = (index * 40);
     const rotationX = -60;
 
     return {
       transform: `translateY(${yOffset}px) scale(${scale}) rotateX(${rotationX}deg)`,
-      transformOrigin: 'bottom center',
+      transformOrigin: 'top center',
       zIndex
     };
   };
