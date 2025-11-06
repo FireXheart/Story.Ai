@@ -192,7 +192,7 @@ export function StoryDoctorClient() {
       
       <div className="relative w-full flex flex-col justify-center items-center">
         <div className="w-full flex justify-center items-center relative">
-          <div className="absolute left-1/2 -translate-x-1/2" style={{ transform: 'translateX(calc(-50% - 20rem))' }}>
+          <div className="absolute left-1/2 -translate-x-1/2" style={{ transform: 'translateX(calc(-50% - 18rem))' }}>
               <VersionHistory 
                   versions={workOrderHistory}
                   onSelectVersion={handleSelectVersion}
@@ -229,7 +229,7 @@ export function StoryDoctorClient() {
                 onCorrectionChange={handleCorrectionChange}
             />
           </div>
-          <div className="absolute right-1/2 translate-x-1/2" style={{ transform: 'translateX(calc(50% + 20rem))' }}>
+          <div className="absolute right-1/2 translate-x-1/2" style={{ transform: 'translateX(calc(50% + 18rem))' }}>
               <VersionHistory 
                   versions={approvedWorkOrders}
                   onSelectVersion={() => {}}
@@ -241,7 +241,7 @@ export function StoryDoctorClient() {
         </div>
 
         {operationLines.length > 0 && (
-          <div className="relative group" style={{ top: '-180px' }}>
+          <div className="relative group" style={{ top: '-200px' }}>
               <OperationLineHistory versions={operationLines} onSelectVersion={handleSelectOperationLine} currentVersionId={selectedOperationLineId} />
               {operationLines.length > 1 && (
                   <>
