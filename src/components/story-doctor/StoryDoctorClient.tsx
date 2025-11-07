@@ -98,6 +98,23 @@ export function StoryDoctorClient() {
   };
 
   const handleCorrectionChange = (newCorrection: string, currentCause: string, currentComplaint: string) => {
+    if (!currentComplaint || !currentCause) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Please fill out Complaint and Cause before refining the Correction.",
+        });
+        
+        const currentCorrection = (currentStory as Version)?.correction || workOrderHistory[0]?.correction || '';
+        setCurrentStory({
+            complaint: currentComplaint,
+            cause: currentCause,
+            correction: currentCorrection,
+        });
+        setCorrectionText(currentCorrection);
+        return;
+    }
+    
     const newVersion: Version = {
         id: crypto.randomUUID(),
         complaint: currentComplaint,
@@ -191,7 +208,7 @@ export function StoryDoctorClient() {
       </div>
       
       <div className="relative w-full flex flex-col justify-center items-center">
-        <div className="w-full flex justify-center items-center relative">
+        <div className="w-full flex justify-center items-center relative pb-12">
           <div className="absolute left-1/2 -translate-x-1/2" style={{ transform: 'translateX(calc(-50% - 20rem))' }}>
               <VersionHistory 
                   versions={workOrderHistory}
@@ -241,7 +258,7 @@ export function StoryDoctorClient() {
         </div>
 
         {operationLines.length > 0 && (
-          <div className="relative group" style={{ top: '-150px' }}>
+          <div className="relative group">
               <OperationLineHistory versions={operationLines} onSelectVersion={handleSelectOperationLine} currentVersionId={selectedOperationLineId} />
               {operationLines.length > 1 && (
                   <>

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState, useRef } from "react";
 import { refineCorrection } from "@/app/actions";
 import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
 
 interface StoryEditorProps {
   story: Omit<Version, "id">;
@@ -35,6 +36,7 @@ export function StoryEditor({
   onSubmit,
   onCorrectionChange,
 }: StoryEditorProps) {
+  const { toast } = useToast();
   const [complaintText, setComplaintText] = useState(story.complaint);
   const [correctionText, setCorrectionText] = useState(story.correction);
   const [causeText, setCauseText] = useState(story.cause);
@@ -53,6 +55,14 @@ export function StoryEditor({
 
   const handleRefineCorrection = async () => {
     if (correctionText !== story.correction && correctionText.trim() !== '') {
+        if (!complaintText || !causeText) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Please fill out Complaint and Cause before refining the Correction.",
+            });
+            return;
+        }
         setIsProcessing(true);
         try {
             const result = await refineCorrection({ text: correctionText });
@@ -88,7 +98,7 @@ export function StoryEditor({
 
   return (
     <Card className="w-80 shadow-lg flex flex-col p-4">
-      <CardContent className="space-y-4 text-left p-0 flex-1">
+      <CardContent className="space-y-4 text-left p-0">
         <div className="grid w-full gap-1.5">
           <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
           <Textarea
@@ -96,7 +106,10 @@ export function StoryEditor({
             id="complaint"
             placeholder="e.g., Engine making a knocking sound"
             value={complaintText}
-            onChange={(e) => setComplaintText(e.target.value)}
+            onChange={(e) => {
+              setComplaintText(e.target.value);
+              setStory({ ...story, complaint: e.target.value });
+            }}
             className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[24px] resize-none overflow-hidden"
             rows={1}
            />
@@ -108,7 +121,10 @@ export function StoryEditor({
             id="cause"
             placeholder=""
             value={causeText}
-            onChange={(e) => setCauseText(e.target.value)}
+            onChange={(e) => {
+              setCauseText(e.target.value);
+              setStory({ ...story, cause: e.target.value });
+            }}
             className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[24px] resize-none overflow-hidden"
             rows={1}
            />
