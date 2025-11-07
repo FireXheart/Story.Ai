@@ -69,9 +69,13 @@ export function StoryEditor({
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault(); // prevent form submission
+      event.preventDefault();
       handleRefineCorrection();
     }
+  };
+
+  const handleBlur = () => {
+    handleRefineCorrection();
   };
 
   const handleSubmit = () => {
@@ -84,7 +88,7 @@ export function StoryEditor({
 
   return (
     <Card className="w-80 shadow-lg flex flex-col p-4">
-      <CardContent className="space-y-4 text-left p-0">
+      <CardContent className="space-y-4 text-left p-0 flex-1">
         <div className="grid w-full gap-1.5">
           <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
           <Textarea
@@ -119,6 +123,7 @@ export function StoryEditor({
             value={correctionText}
             onChange={(e) => setCorrectionText(e.target.value)}
             onKeyDown={handleKeyDown}
+            onBlur={handleBlur}
             disabled={isProcessing}
             className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[24px] resize-none overflow-hidden"
             rows={1}
