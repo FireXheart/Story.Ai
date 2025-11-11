@@ -278,7 +278,7 @@ export function StoryDoctorClient() {
                       </Button>
                   )}
                   
-                  <div className="relative">
+                  <div className="relative pb-96">
                     <StoryEditor
                         story={currentStory}
                         setStory={setCurrentStory}
@@ -286,10 +286,7 @@ export function StoryDoctorClient() {
                         onUpdate={handleUpdateVersion}
                         showUpdateButton={showUpdateButton}
                     />
-                    <div 
-                      className="absolute top-full left-1/2 -translate-x-1/2"
-                      style={{ transform: 'translate(-50%, -50px)' }}
-                    >
+                    <div className="absolute top-full left-1/2 -translate-x-1/2" style={{ transform: 'translate(-50%, -60px)' }}>
                       <OperationLineHistory
                           versions={operationLines}
                           onSelectVersion={handleSelectOperationLine}
