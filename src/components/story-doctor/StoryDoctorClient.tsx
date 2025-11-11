@@ -279,13 +279,15 @@ export function StoryDoctorClient() {
                   )}
                   
                   <div className="relative pb-96">
-                    <StoryEditor
-                        story={currentStory}
-                        setStory={setCurrentStory}
-                        onSubmit={handleCreateNewVersion}
-                        onUpdate={handleUpdateVersion}
-                        showUpdateButton={showUpdateButton}
-                    />
+                    <div className="relative z-10">
+                        <StoryEditor
+                            story={currentStory}
+                            setStory={setCurrentStory}
+                            onSubmit={handleCreateNewVersion}
+                            onUpdate={handleUpdateVersion}
+                            showUpdateButton={showUpdateButton}
+                        />
+                    </div>
                     <div className="absolute top-full left-1/2 -translate-x-1/2" style={{ transform: 'translate(-50%, -460px)' }}>
                       <OperationLineHistory
                           versions={operationLines}
