@@ -207,7 +207,7 @@ export function StoryDoctorClient() {
       </div>
       
       <div className="w-full flex justify-center items-start relative">
-          <div className="absolute left-1/2 -translate-x-1/2" style={{ transform: 'translateX(calc(-50% - 20rem)) translateY(2rem)' }}>
+          <div className="absolute left-1/2 -translate-x-1/2" style={{ transform: 'translateX(calc(-50% - 18rem))' }}>
               <VersionHistory 
                   versions={workOrderHistory}
                   onSelectVersion={handleSelectVersion}
