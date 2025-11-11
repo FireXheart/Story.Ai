@@ -238,7 +238,7 @@ export function StoryDoctorClient() {
                 />
 
                 {operationLines.length > 0 && (
-                  <div className="relative group mt-16">
+                  <div className="relative group">
                       <OperationLineHistory versions={operationLines} onSelectVersion={handleSelectOperationLine} currentVersionId={selectedOperationLineId} />
                       {operationLines.length > 1 && (
                           <>
