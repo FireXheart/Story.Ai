@@ -53,16 +53,18 @@ export function StoryDoctorClient() {
 
     if (complaintHasChanged) {
         // 1. Save current work order to a new operation line
-        const newOperationLine: OperationLine = {
-            id: crypto.randomUUID(),
-            finalVersion: latestVersionInHistory,
-            history: [...workOrderHistory],
-        };
-        setOperationLines([newOperationLine, ...operationLines]);
-        toast({
-            title: "Operation Line Saved",
-            description: "Previous work order saved. Starting a new one.",
-        });
+        if (latestVersionInHistory) {
+            const newOperationLine: OperationLine = {
+                id: crypto.randomUUID(),
+                finalVersion: latestVersionInHistory,
+                history: [...workOrderHistory],
+            };
+            setOperationLines([newOperationLine, ...operationLines]);
+            toast({
+                title: "Operation Line Saved",
+                description: "Previous work order saved. Starting a new one.",
+            });
+        }
 
         // 2. Create a new work order with the new complaint
         const newWorkOrder: Version = {
@@ -188,13 +190,13 @@ export function StoryDoctorClient() {
                       </Button>
                   )}
                   
-                  <div className="flex flex-col items-center">
+                  <div className="relative">
                     <StoryEditor
                         story={currentStory}
                         setStory={setCurrentStory}
                         onSubmit={handleCreateNewVersion}
                     />
-                    <div className="-mt-8">
+                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2">
                       <OperationLineHistory
                           versions={operationLines}
                           onSelectVersion={handleSelectOperationLine}
