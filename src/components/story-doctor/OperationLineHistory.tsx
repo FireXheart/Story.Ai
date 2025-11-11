@@ -1,4 +1,5 @@
 
+
 import type { Version } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -81,10 +82,8 @@ export function OperationLineHistory({
   const reversedVersions = [...versions].reverse();
   const totalVersions = reversedVersions.length;
 
-  const getTransform = (index: number, totalVisible: number) => {
-    const isSelected = reversedVersions.some(v => v.id === currentVersionId) ? 
-        (visibleVersions.length > index && visibleVersions[index].id === currentVersionId) :
-        index === totalVisible - 1;
+  const getTransform = (version: OperationLine, index: number, totalVisible: number) => {
+    const isSelected = version.id === currentVersionId;
 
     const zIndex = isSelected ? totalVisible + 1 : index + 1;
     const scale = 1.1 - index * 0.04;
@@ -106,7 +105,7 @@ export function OperationLineHistory({
     if (currentIndex !== -1) {
       // We want to show the current index and the 3 after it.
       // Or if not enough after, then the last 4.
-      startIndex = Math.min(currentIndex, totalVersions - 4);
+      startIndex = Math.max(0, Math.min(currentIndex, totalVersions - 4));
     } else {
         // If nothing is selected, show the last 4 (newest)
         startIndex = Math.max(0, totalVersions - 4);
@@ -122,8 +121,7 @@ export function OperationLineHistory({
       style={containerStyle}
     >
       {visibleVersions.map((version, index) => {
-        const globalIndex = reversedVersions.findIndex(v => v.id === version.id);
-        const { transform, transformOrigin, zIndex } = getTransform(globalIndex - (totalVersions - totalVisibleVersions), totalVisibleVersions);
+        const { transform, transformOrigin, zIndex } = getTransform(version, index, totalVisibleVersions);
         const isSelected = version.id === currentVersionId;
 
         const originalIndex = versions.findIndex(v => v.id === version.id);
