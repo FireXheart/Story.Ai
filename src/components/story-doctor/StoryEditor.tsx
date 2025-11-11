@@ -7,15 +7,12 @@ import { Label } from "@/components/ui/label";
 import type { Version } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState, useRef } from "react";
-import { refineCorrection } from "@/app/actions";
 import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
 
 interface StoryEditorProps {
   story: Omit<Version, "id">;
   setStory: (story: Omit<Version, "id">) => void;
   onSubmit: (story: Omit<Version, "id">) => void;
-  onCorrectionChange: (newCorrection: string, currentCause: string, currentComplaint: string) => void;
 }
 
 const useAutoResizeTextarea = (value: string) => {
@@ -34,13 +31,10 @@ export function StoryEditor({
   story,
   setStory,
   onSubmit,
-  onCorrectionChange,
 }: StoryEditorProps) {
-  const { toast } = useToast();
   const [complaintText, setComplaintText] = useState(story.complaint);
   const [correctionText, setCorrectionText] = useState(story.correction);
   const [causeText, setCauseText] = useState(story.cause);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   const complaintRef = useAutoResizeTextarea(complaintText);
   const causeRef = useAutoResizeTextarea(causeText);
@@ -51,42 +45,6 @@ export function StoryEditor({
     setCorrectionText(story.correction);
     setCauseText(story.cause);
   }, [story.complaint, story.correction, story.cause]);
-
-
-  const handleRefineCorrection = async () => {
-    if (correctionText !== story.correction && correctionText.trim() !== '') {
-        if (!complaintText || !causeText) {
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Please fill out Complaint and Cause before refining the Correction.",
-            });
-            return;
-        }
-        setIsProcessing(true);
-        try {
-            const result = await refineCorrection({ text: correctionText });
-            onCorrectionChange(result.refinedText, causeText, complaintText);
-        } catch (error) {
-            console.error("Failed to refine correction:", error);
-            // Fallback to original text if AI fails
-            onCorrectionChange(correctionText, causeText, complaintText);
-        } finally {
-            setIsProcessing(false);
-        }
-    }
-  }
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      handleRefineCorrection();
-    }
-  };
-
-  const handleBlur = () => {
-    handleRefineCorrection();
-  };
 
   const handleSubmit = () => {
     onSubmit({
@@ -135,12 +93,12 @@ export function StoryEditor({
           <Textarea
             ref={correctionRef}
             id="correction"
-            placeholder={isProcessing ? "Processing..." : ""}
+            placeholder=""
             value={correctionText}
-            onChange={(e) => setCorrectionText(e.target.value)}
-            onKeyDown={handleKeyDown}
-            onBlur={handleBlur}
-            disabled={isProcessing}
+            onChange={(e) => {
+              setCorrectionText(e.target.value);
+              setStory({ ...story, correction: e.target.value });
+            }}
             className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[24px] resize-none overflow-hidden"
             rows={3}
           />
