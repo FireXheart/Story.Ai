@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState, useRef } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { RefreshCcw } from "lucide-react";
+import { refineCorrection } from "@/app/actions";
+import { useToast } from "@/hooks/use-toast";
 
 interface StoryEditorProps {
   story: Omit<Version, "id">;
@@ -38,9 +40,11 @@ export function StoryEditor({
   onUpdate,
   showUpdateButton,
 }: StoryEditorProps) {
+  const { toast } = useToast();
   const [complaintText, setComplaintText] = useState(story.complaint);
   const [correctionText, setCorrectionText] = useState(story.correction);
   const [causeText, setCauseText] = useState(story.cause);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   const complaintRef = useAutoResizeTextarea(complaintText);
   const causeRef = useAutoResizeTextarea(causeText);
@@ -60,14 +64,43 @@ export function StoryEditor({
     });
   }
 
+  const handleRefineComplaint = async () => {
+    if (!complaintText.trim()) {
+        toast({
+            variant: "destructive",
+            title: "Cannot refine empty text",
+            description: "Please enter a complaint before refining.",
+        });
+        return;
+    }
+    setIsProcessing(true);
+    try {
+        const result = await refineCorrection({ text: complaintText });
+        if (result.refinedText) {
+            setComplaintText(result.refinedText);
+            setStory({ ...story, complaint: result.refinedText });
+        }
+    } catch (error) {
+        console.error("Error refining correction:", error);
+        toast({
+            variant: "destructive",
+            title: "Refinement Failed",
+            description: "Could not process the complaint text.",
+        });
+    } finally {
+        setIsProcessing(false);
+    }
+  };
+
+
   return (
     <Card className="w-96 shadow-lg flex flex-col p-4 min-h-[400px]">
       <CardContent className="space-y-4 text-left p-0 flex-grow">
         <div className="grid w-full gap-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
-            <Button variant="ghost" size="icon" className="h-6 w-6">
-              <RefreshCcw className="h-4 w-4" />
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleRefineComplaint} disabled={isProcessing}>
+              <RefreshCcw className={`h-4 w-4 ${isProcessing ? 'animate-spin' : ''}`} />
             </Button>
           </div>
           <Textarea
