@@ -203,7 +203,6 @@ export function StoryDoctorClient() {
         <Button variant="link" className="text-muted-foreground hover:text-primary">Edit</Button>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
         <Button variant="link" className="text-muted-foreground hover:text-primary">Suggest Alt.</Button>
-        <Button variant="link" className="text-muted-foreground hover:text-primary">Version History</Button>
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleApprove}>Approve</Button>
       </div>
       
@@ -239,7 +238,7 @@ export function StoryDoctorClient() {
                 />
 
                 {operationLines.length > 0 && (
-                  <div className="relative group pt-2">
+                  <div className="relative group mt-16">
                       <OperationLineHistory versions={operationLines} onSelectVersion={handleSelectOperationLine} currentVersionId={selectedOperationLineId} />
                       {operationLines.length > 1 && (
                           <>
