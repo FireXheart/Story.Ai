@@ -86,7 +86,7 @@ export function OperationLineHistory({
     const zIndex = isSelected ? totalVersions + 1 : totalVersions - index;
     const scale = 1 - (totalVersions - 1 - index) * 0.05;
     
-    const yOffset = -(index * 10 + 30);
+    const yOffset = -(index * 10 + 10);
     const rotationX = 60;
 
     return {
