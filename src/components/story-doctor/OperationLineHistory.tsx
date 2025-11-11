@@ -86,10 +86,10 @@ export function OperationLineHistory({
         (visibleVersions.length > index && visibleVersions[index].id === currentVersionId) :
         index === totalVisible - 1;
 
-    const zIndex = isSelected ? totalVisible + 1 : totalVisible - index;
-    const scale = 1.1 - (totalVisible - 1 - index) * 0.04;
+    const zIndex = isSelected ? totalVisible + 1 : index + 1;
+    const scale = 1.1 - index * 0.04;
     
-    const yOffset = -(index * 10 + 10);
+    const yOffset = -( (totalVisible - 1 - index) * 10 + 10);
     const rotationX = 60;
 
     return {
@@ -104,10 +104,12 @@ export function OperationLineHistory({
     const currentIndex = reversedVersions.findIndex(v => v.id === currentVersionId);
     let startIndex = 0;
     if (currentIndex !== -1) {
-      startIndex = Math.max(0, currentIndex - 3);
-    }
-    if (startIndex + 4 > totalVersions) {
-      startIndex = totalVersions - 4;
+      // We want to show the current index and the 3 after it.
+      // Or if not enough after, then the last 4.
+      startIndex = Math.min(currentIndex, totalVersions - 4);
+    } else {
+        // If nothing is selected, show the last 4 (newest)
+        startIndex = Math.max(0, totalVersions - 4);
     }
     visibleVersions = reversedVersions.slice(startIndex, startIndex + 4);
   }
@@ -120,7 +122,8 @@ export function OperationLineHistory({
       style={containerStyle}
     >
       {visibleVersions.map((version, index) => {
-        const { transform, transformOrigin, zIndex } = getTransform(index, totalVisibleVersions);
+        const globalIndex = reversedVersions.findIndex(v => v.id === version.id);
+        const { transform, transformOrigin, zIndex } = getTransform(globalIndex - (totalVersions - totalVisibleVersions), totalVisibleVersions);
         const isSelected = version.id === currentVersionId;
 
         const originalIndex = versions.findIndex(v => v.id === version.id);
