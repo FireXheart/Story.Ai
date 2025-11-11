@@ -14,9 +14,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { OperationLineHistory } from "./OperationLineHistory";
 import { VersionHistory } from "./VersionHistory";
-import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const initialStoryState: Omit<Version, "id"> = {
   complaint: "",
@@ -24,20 +23,12 @@ const initialStoryState: Omit<Version, "id"> = {
   correction: "",
 };
 
-type OperationLine = {
-  id: string;
-  finalVersion: Version;
-  history: Version[];
-}
-
 export function StoryDoctorClient() {
   const { toast } = useToast();
   const [currentStory, setCurrentStory] =
     useState<Omit<Version, "id">>(initialStoryState);
   const [workOrderHistory, setWorkOrderHistory] = useState<Version[]>([]);
   const [approvedWorkOrders, setApprovedWorkOrders] = useState<Version[]>([]);
-  const [operationLines, setOperationLines] = useState<OperationLine[]>([]);
-  const [selectedOperationLineId, setSelectedOperationLineId] = useState<string | null>(null);
   
   const handleCreateNewVersion = (story: Omit<Version, "id">) => {
     if (!story.complaint || !story.cause || !story.correction) {
@@ -54,17 +45,7 @@ export function StoryDoctorClient() {
       ...story,
     };
   
-    const newWorkOrderHistory = [newVersion, ...workOrderHistory];
-    setWorkOrderHistory(newWorkOrderHistory);
-
-    const newOperationLine: OperationLine = {
-        id: crypto.randomUUID(),
-        finalVersion: newVersion,
-        history: newWorkOrderHistory,
-    };
-
-    setOperationLines(prev => [newOperationLine, ...prev]);
-    setSelectedOperationLineId(newOperationLine.id);
+    setApprovedWorkOrders(prev => [newVersion, ...prev]);
 
     // Reset the editor for a new entry
     setCurrentStory(initialStoryState);
@@ -73,26 +54,16 @@ export function StoryDoctorClient() {
   
 
   const handleApprove = () => {
-    const selectedOpLine = operationLines.find(op => op.id === selectedOperationLineId);
-
-    if (selectedOpLine) {
-        setApprovedWorkOrders(prev => [selectedOpLine.finalVersion, ...prev]);
-        setOperationLines(prev => prev.filter(op => op.id !== selectedOperationLineId));
-        
-        setCurrentStory(initialStoryState);
-        setWorkOrderHistory([]);
-        setSelectedOperationLineId(null);
-    } else if (workOrderHistory.length > 0) {
+    if (workOrderHistory.length > 0) {
         setApprovedWorkOrders(prev => [workOrderHistory[0], ...prev]);
         setCurrentStory(initialStoryState);
         setWorkOrderHistory([]);
-        setSelectedOperationLineId(null);
     }
     else {
         toast({
             variant: "destructive",
             title: "Approval Failed",
-            description: "No work order or operation line to approve.",
+            description: "No work order to approve.",
         });
     }
   };
@@ -124,25 +95,10 @@ export function StoryDoctorClient() {
     const newHistory = [newVersion, ...workOrderHistory];
     setWorkOrderHistory(newHistory);
     setCurrentStory(newVersion);
-
-    if (selectedOperationLineId) {
-        setOperationLines(prev => prev.map(opLine => {
-            if (opLine.id === selectedOperationLineId) {
-                return { ...opLine, finalVersion: newVersion, history: newHistory };
-            }
-            return opLine;
-        }));
-    }
   }
 
   const handleSelectVersion = (version: Version) => {
     setCurrentStory(version);
-  }
-
-  const handleSelectOperationLine = (opLine: OperationLine) => {
-    setWorkOrderHistory(opLine.history);
-    setCurrentStory(opLine.finalVersion);
-    setSelectedOperationLineId(opLine.id);
   }
 
   const currentVersionId = workOrderHistory.find(v => 
@@ -165,22 +121,6 @@ export function StoryDoctorClient() {
       const prevIdx = Math.min(workOrderHistory.length - 1, currentIdx + 1);
       setCurrentStory(workOrderHistory[prevIdx]);
     }
-  };
-
-  const navigateOperationLine = (direction: 'prev' | 'next') => {
-    if (operationLines.length < 2) return;
-
-    const currentIdx = operationLines.findIndex(op => op.id === selectedOperationLineId);
-    
-    let nextIdx;
-    if (direction === 'next') {
-        nextIdx = (currentIdx + 1) % operationLines.length;
-    } else {
-        nextIdx = (currentIdx - 1 + operationLines.length) % operationLines.length;
-    }
-    
-    const nextOpLine = operationLines[nextIdx];
-    handleSelectOperationLine(nextOpLine);
   };
 
 
@@ -236,32 +176,6 @@ export function StoryDoctorClient() {
                     onSubmit={handleCreateNewVersion}
                     onCorrectionChange={handleCorrectionChange}
                 />
-
-                {operationLines.length > 0 && (
-                  <div className="relative group">
-                      <OperationLineHistory versions={operationLines} onSelectVersion={handleSelectOperationLine} currentVersionId={selectedOperationLineId} />
-                      {operationLines.length > 1 && (
-                          <>
-                              <Button 
-                                  variant="ghost" 
-                                  size="icon" 
-                                  className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
-                                  onClick={() => navigateOperationLine('prev')}
-                              >
-                                  <ChevronUp className="h-6 w-6" />
-                              </Button>
-                              <Button 
-                                  variant="ghost" 
-                                  size="icon" 
-                                  className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
-                                  onClick={() => navigateOperationLine('next')}
-                              >
-                                  <ChevronDown className="h-6 w-6" />
-                              </Button>
-                          </>
-                      )}
-                  </div>
-                )}
               </div>
 
               {workOrderHistory.length > 1 && (
