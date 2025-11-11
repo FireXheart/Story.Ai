@@ -308,7 +308,7 @@ export function StoryDoctorClient() {
                         />
                     </div>
                     {operationLines.length > 0 && (
-                        <div className="absolute top-full left-1/2 -translate-x-1/2 flex items-center" style={{ transform: 'translate(-50%, -560px)' }}>
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 flex items-center" style={{ transform: 'translate(-50%, -535px)' }}>
                             {operationLines.length > 1 && (
                               <Button 
                                   variant="ghost" 
@@ -354,5 +354,7 @@ export function StoryDoctorClient() {
     </div>
   );
 }
+
+    
 
     
