@@ -200,6 +200,13 @@ export function StoryDoctorClient() {
                         onSubmit={handleCreateNewVersion}
                         onCorrectionChange={handleCorrectionChange}
                     />
+                    <div className="-mt-8">
+                      <OperationLineHistory
+                          versions={operationLines}
+                          onSelectVersion={handleSelectOperationLine}
+                          currentVersionId={currentOperationLine?.id || null}
+                      />
+                    </div>
                   </div>
 
                   {workOrderHistory.length > 1 && (
@@ -213,11 +220,6 @@ export function StoryDoctorClient() {
                       </Button>
                   )}
               </div>
-              <OperationLineHistory
-                  versions={operationLines}
-                  onSelectVersion={handleSelectOperationLine}
-                  currentVersionId={currentOperationLine?.id || null}
-              />
           </div>
         </div>
     </div>
