@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import type { Version } from "@/lib/types";
 import { StoryEditor } from "./StoryEditor";
@@ -37,6 +37,7 @@ export function StoryDoctorClient() {
   const [workOrderHistory, setWorkOrderHistory] = useState<Version[]>([]);
   const [operationLines, setOperationLines] = useState<OperationLine[]>([]);
   const [currentOperationLine, setCurrentOperationLine] = useState<OperationLine | null>(null);
+  const [showUpdateButton, setShowUpdateButton] = useState(false);
   
   const handleCreateNewVersion = (story: Omit<Version, "id">) => {
     if (!story.complaint || !story.cause || !story.correction) {
@@ -82,8 +83,25 @@ export function StoryDoctorClient() {
         setWorkOrderHistory([newVersion, ...workOrderHistory]);
         setCurrentStory(newVersion);
     }
+    setShowUpdateButton(false);
   };
   
+  const handleUpdateVersion = () => {
+    if (!currentStory || !('id' in currentStory)) return;
+
+    setWorkOrderHistory(prevHistory => 
+      prevHistory.map(version => 
+        version.id === (currentStory as Version).id ? (currentStory as Version) : version
+      )
+    );
+
+    toast({
+      title: "Version Updated",
+      description: "Your changes have been saved to this version.",
+    });
+    setShowUpdateButton(false);
+  };
+
 
   const handleApprove = () => {
     if (workOrderHistory.length > 0) {
@@ -113,12 +131,14 @@ export function StoryDoctorClient() {
 
   const handleSelectVersion = (version: Version) => {
     setCurrentStory(version);
+    setShowUpdateButton(false);
   }
 
   const handleSelectOperationLine = (opLine: OperationLine) => {
     setCurrentOperationLine(opLine);
     setWorkOrderHistory(opLine.history);
     setCurrentStory(opLine.finalVersion);
+    setShowUpdateButton(false);
   };
 
   const currentVersionId = workOrderHistory.find(v => 
@@ -141,7 +161,21 @@ export function StoryDoctorClient() {
       const prevIdx = Math.min(workOrderHistory.length - 1, currentIdx + 1);
       setCurrentStory(workOrderHistory[prevIdx]);
     }
+    setShowUpdateButton(false);
   };
+  
+  const isEditingOldVersion = currentVersionId !== null && workOrderHistory.length > 0 && workOrderHistory[0].id !== currentVersionId;
+
+  const originalVersionForEdit = workOrderHistory.find(v => v.id === currentVersionId);
+
+  useEffect(() => {
+    if (isEditingOldVersion && originalVersionForEdit) {
+      const hasChanged = originalVersionForEdit.cause !== currentStory.cause || originalVersionForEdit.correction !== currentStory.correction;
+      setShowUpdateButton(hasChanged);
+    } else {
+      setShowUpdateButton(false);
+    }
+  }, [currentStory, isEditingOldVersion, originalVersionForEdit]);
 
 
   return (
@@ -195,6 +229,8 @@ export function StoryDoctorClient() {
                         story={currentStory}
                         setStory={setCurrentStory}
                         onSubmit={handleCreateNewVersion}
+                        onUpdate={handleUpdateVersion}
+                        showUpdateButton={showUpdateButton}
                     />
                     <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full">
                       <OperationLineHistory

@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -13,6 +14,8 @@ interface StoryEditorProps {
   story: Omit<Version, "id">;
   setStory: (story: Omit<Version, "id">) => void;
   onSubmit: (story: Omit<Version, "id">) => void;
+  onUpdate: () => void;
+  showUpdateButton: boolean;
 }
 
 const useAutoResizeTextarea = (value: string) => {
@@ -31,6 +34,8 @@ export function StoryEditor({
   story,
   setStory,
   onSubmit,
+  onUpdate,
+  showUpdateButton,
 }: StoryEditorProps) {
   const [complaintText, setComplaintText] = useState(story.complaint);
   const [correctionText, setCorrectionText] = useState(story.correction);
@@ -104,8 +109,9 @@ export function StoryEditor({
           />
         </div>
       </CardContent>
-      <CardFooter className="flex justify-center p-0 pt-4">
+      <CardFooter className="flex justify-center p-0 pt-4 space-x-2">
         <Button onClick={handleSubmit}>Submit</Button>
+        {showUpdateButton && <Button onClick={onUpdate}>Update</Button>}
       </CardFooter>
     </Card>
   );
