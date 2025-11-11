@@ -217,61 +217,63 @@ export function StoryDoctorClient() {
               />
           </div>
 
-          <div className="z-10 relative flex flex-col items-center">
-            <div className="relative">
+          <div className="z-10 relative flex flex-row items-center">
               {workOrderHistory.length > 1 && (
-                  <>
-                      <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="absolute -left-16 top-1/2 -translate-y-1/2 rounded-full"
-                          onClick={() => navigateVersion('prev')}
-                      >
-                          <ChevronLeft className="h-6 w-6" />
-                      </Button>
-                      <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="absolute -right-16 top-1/2 -translate-y-1/2 rounded-full"
-                          onClick={() => navigateVersion('next')}
-                      >
-                          <ChevronRight className="h-6 w-6" />
-                      </Button>
-                  </>
+                  <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="rounded-full mx-4"
+                      onClick={() => navigateVersion('prev')}
+                  >
+                      <ChevronLeft className="h-6 w-6" />
+                  </Button>
               )}
-              <StoryEditor
-                  story={currentStory}
-                  setStory={setCurrentStory}
-                  onSubmit={handleCreateNewVersion}
-                  onCorrectionChange={handleCorrectionChange}
-              />
-            </div>
+              
+              <div className="flex flex-col items-center">
+                <StoryEditor
+                    story={currentStory}
+                    setStory={setCurrentStory}
+                    onSubmit={handleCreateNewVersion}
+                    onCorrectionChange={handleCorrectionChange}
+                />
 
-            {operationLines.length > 0 && (
-              <div className="relative group pt-4">
-                  <OperationLineHistory versions={operationLines} onSelectVersion={handleSelectOperationLine} currentVersionId={selectedOperationLineId} />
-                  {operationLines.length > 1 && (
-                      <>
-                          <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
-                              onClick={() => navigateOperationLine('prev')}
-                          >
-                              <ChevronUp className="h-6 w-6" />
-                          </Button>
-                          <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
-                              onClick={() => navigateOperationLine('next')}
-                          >
-                              <ChevronDown className="h-6 w-6" />
-                          </Button>
-                      </>
-                  )}
+                {operationLines.length > 0 && (
+                  <div className="relative group pt-4">
+                      <OperationLineHistory versions={operationLines} onSelectVersion={handleSelectOperationLine} currentVersionId={selectedOperationLineId} />
+                      {operationLines.length > 1 && (
+                          <>
+                              <Button 
+                                  variant="ghost" 
+                                  size="icon" 
+                                  className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  onClick={() => navigateOperationLine('prev')}
+                              >
+                                  <ChevronUp className="h-6 w-6" />
+                              </Button>
+                              <Button 
+                                  variant="ghost" 
+                                  size="icon" 
+                                  className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full rounded-full bg-background/50 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  onClick={() => navigateOperationLine('next')}
+                              >
+                                  <ChevronDown className="h-6 w-6" />
+                              </Button>
+                          </>
+                      )}
+                  </div>
+                )}
               </div>
-            )}
+
+              {workOrderHistory.length > 1 && (
+                  <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="rounded-full mx-4"
+                      onClick={() => navigateVersion('next')}
+                  >
+                      <ChevronRight className="h-6 w-6" />
+                  </Button>
+              )}
           </div>
           
           <div className="absolute right-1/2 translate-x-1/2" style={{ transform: 'translateX(calc(50% + 20rem))' }}>
@@ -287,9 +289,3 @@ export function StoryDoctorClient() {
     </div>
   );
 }
-
-    
-
-    
-
-    
