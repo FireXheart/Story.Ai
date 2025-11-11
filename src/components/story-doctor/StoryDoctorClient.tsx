@@ -40,22 +40,46 @@ export function StoryDoctorClient() {
   
   const handleCreateNewVersion = (story: Omit<Version, "id">) => {
     if (!story.complaint || !story.cause || !story.correction) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Please fill out all fields to create a work order.",
-      });
-      return;
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Please fill out all fields.",
+        });
+        return;
     }
-  
-    const newVersion: Version = {
-      id: crypto.randomUUID(),
-      ...story,
-    };
-  
-    // Reset the editor for a new entry
-    setCurrentStory(initialStoryState);
-    setWorkOrderHistory([newVersion, ...workOrderHistory]);
+
+    const latestVersionInHistory = workOrderHistory[0];
+    const complaintHasChanged = latestVersionInHistory && story.complaint !== latestVersionInHistory.complaint;
+
+    if (complaintHasChanged) {
+        // 1. Save current work order to a new operation line
+        const newOperationLine: OperationLine = {
+            id: crypto.randomUUID(),
+            finalVersion: latestVersionInHistory,
+            history: [...workOrderHistory],
+        };
+        setOperationLines([newOperationLine, ...operationLines]);
+        toast({
+            title: "Operation Line Saved",
+            description: "Previous work order saved. Starting a new one.",
+        });
+
+        // 2. Create a new work order with the new complaint
+        const newWorkOrder: Version = {
+            id: crypto.randomUUID(),
+            ...story,
+        };
+        setWorkOrderHistory([newWorkOrder]);
+        setCurrentStory(newWorkOrder);
+    } else {
+        // Complaint is the same or it's the first version, so just add a new version.
+        const newVersion: Version = {
+            id: crypto.randomUUID(),
+            ...story,
+        };
+        setWorkOrderHistory([newVersion, ...workOrderHistory]);
+        setCurrentStory(newVersion);
+    }
   };
   
 
