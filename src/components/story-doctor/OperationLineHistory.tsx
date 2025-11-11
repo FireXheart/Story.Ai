@@ -125,7 +125,7 @@ export function OperationLineHistory({
         const isSelected = version.id === currentVersionId;
 
         const originalIndex = versions.findIndex(v => v.id === version.id);
-        const cardLabel = `Operation line ${originalIndex + 1}`;
+        const cardLabel = `Operation line ${versions.length - originalIndex}`;
 
         return (
           <div
