@@ -84,7 +84,12 @@ export function StoryEditor({
            />
         </div>
         <div className="grid w-full gap-1.5">
-          <Label htmlFor="cause" className="font-bold">Cause:</Label>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="cause" className="font-bold">Cause:</Label>
+            <Button variant="ghost" size="icon" className="h-6 w-6">
+              <RefreshCcw className="h-4 w-4" />
+            </Button>
+          </div>
           <Textarea
             ref={causeRef}
             id="cause"
@@ -100,7 +105,12 @@ export function StoryEditor({
         </div>
 
         <div className="grid w-full gap-1.5">
-          <Label htmlFor="correction" className="font-bold">Correction:</Label>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="correction" className="font-bold">Correction:</Label>
+            <Button variant="ghost" size="icon" className="h-6 w-6">
+              <RefreshCcw className="h-4 w-4" />
+            </Button>
+          </div>
           <Textarea
             ref={correctionRef}
             id="correction"
