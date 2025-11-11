@@ -206,7 +206,7 @@ export function StoryDoctorClient() {
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleApprove}>Approve</Button>
       </div>
       
-      <div className="w-full flex justify-center items-center relative">
+      <div className="w-full flex justify-center items-start relative">
           <div className="absolute left-1/2 -translate-x-1/2" style={{ transform: 'translateX(calc(-50% - 20rem))' }}>
               <VersionHistory 
                   versions={workOrderHistory}
@@ -287,3 +287,5 @@ export function StoryDoctorClient() {
     </div>
   );
 }
+
+    
