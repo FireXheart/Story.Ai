@@ -197,6 +197,9 @@ export function StoryDoctorClient() {
         <Button variant="link" className="text-muted-foreground hover:text-primary">Edit</Button>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
         <Button variant="link" className="text-muted-foreground hover:text-primary">Suggest Alt.</Button>
+        {workOrderHistory.length > 5 && (
+            <Button variant="link" className="text-muted-foreground hover:text-primary">Version History</Button>
+        )}
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleApprove}>Approve</Button>
       </div>
       
@@ -232,7 +235,7 @@ export function StoryDoctorClient() {
                         onUpdate={handleUpdateVersion}
                         showUpdateButton={showUpdateButton}
                     />
-                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full">
+                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full pt-4">
                       <OperationLineHistory
                           versions={operationLines}
                           onSelectVersion={handleSelectOperationLine}
