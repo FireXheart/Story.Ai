@@ -196,7 +196,7 @@ export function StoryDoctorClient() {
                         setStory={setCurrentStory}
                         onSubmit={handleCreateNewVersion}
                     />
-                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full">
+                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
                       <OperationLineHistory
                           versions={operationLines}
                           onSelectVersion={handleSelectOperationLine}
