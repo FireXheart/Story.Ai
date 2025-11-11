@@ -287,8 +287,8 @@ export function StoryDoctorClient() {
                         showUpdateButton={showUpdateButton}
                     />
                     <div 
-                      className="absolute bottom-0 left-1/2 -translate-x-1/2"
-                      style={{ transform: 'translate(-50%, calc(100% - 50px))' }}
+                      className="absolute top-full left-1/2 -translate-x-1/2"
+                      style={{ transform: 'translate(-50%, -50px)' }}
                     >
                       <OperationLineHistory
                           versions={operationLines}
