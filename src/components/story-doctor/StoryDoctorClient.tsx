@@ -207,6 +207,23 @@ export function StoryDoctorClient() {
     }
     setShowUpdateButton(false);
   };
+
+  const navigateOperationLine = (direction: 'next' | 'prev') => {
+    if (operationLines.length < 2) return;
+    const currentIdx = operationLines.findIndex(v => v.id === currentOperationLine?.id);
+    if (currentIdx === -1 && operationLines.length > 0) {
+        handleSelectOperationLine(operationLines[0]);
+        return;
+    }
+
+    if (direction === 'next') {
+        const nextIdx = (currentIdx + 1) % operationLines.length;
+        handleSelectOperationLine(operationLines[nextIdx]);
+    } else {
+        const prevIdx = (currentIdx - 1 + operationLines.length) % operationLines.length;
+        handleSelectOperationLine(operationLines[prevIdx]);
+    }
+  };
   
   const isEditingOldVersion = currentVersionId !== null && workOrderHistory.length > 0 && workOrderHistory[0].id !== currentVersionId;
 
@@ -290,12 +307,32 @@ export function StoryDoctorClient() {
                             showUpdateButton={showUpdateButton}
                         />
                     </div>
-                    <div className="absolute top-full left-1/2 -translate-x-1/2" style={{ transform: 'translate(-50%, -485px)' }}>
-                      <OperationLineHistory
-                          versions={operationLines}
-                          onSelectVersion={handleSelectOperationLine}
-                          currentVersionId={currentOperationLine?.id || null}
-                      />
+                    <div className="absolute top-full left-1/2 -translate-x-1/2 flex items-center" style={{ transform: 'translate(-50%, -485px)' }}>
+                        {operationLines.length > 1 && (
+                          <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="rounded-full mx-4"
+                              onClick={() => navigateOperationLine('prev')}
+                          >
+                              <ChevronLeft className="h-6 w-6" />
+                          </Button>
+                        )}
+                        <OperationLineHistory
+                            versions={operationLines}
+                            onSelectVersion={handleSelectOperationLine}
+                            currentVersionId={currentOperationLine?.id || null}
+                        />
+                        {operationLines.length > 1 && (
+                            <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="rounded-full mx-4"
+                                onClick={() => navigateOperationLine('next')}
+                            >
+                                <ChevronRight className="h-6 w-6" />
+                            </Button>
+                        )}
                     </div>
                   </div>
 
@@ -315,5 +352,3 @@ export function StoryDoctorClient() {
     </div>
   );
 }
-
-    
