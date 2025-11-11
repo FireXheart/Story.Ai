@@ -323,7 +323,7 @@ export function StoryDoctorClient() {
                       )}
                     </div>
                     {operationLines.length > 0 && (
-                        <div className="absolute top-full left-1/2 -translate-x-1/2 flex items-center mt-[-88px]">
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 flex items-center mt-[-168px]">
                             {operationLines.length > 1 && (
                               <Button 
                                   variant="ghost" 
