@@ -1,3 +1,4 @@
+import * as React from "react";
 import type { Version } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
