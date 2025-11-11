@@ -28,7 +28,6 @@ export function StoryDoctorClient() {
   const [currentStory, setCurrentStory] =
     useState<Omit<Version, "id">>(initialStoryState);
   const [workOrderHistory, setWorkOrderHistory] = useState<Version[]>([]);
-  const [approvedWorkOrders, setApprovedWorkOrders] = useState<Version[]>([]);
   
   const handleCreateNewVersion = (story: Omit<Version, "id">) => {
     if (!story.complaint || !story.cause || !story.correction) {
@@ -45,17 +44,20 @@ export function StoryDoctorClient() {
       ...story,
     };
   
-    setApprovedWorkOrders(prev => [newVersion, ...prev]);
-
     // Reset the editor for a new entry
     setCurrentStory(initialStoryState);
-    setWorkOrderHistory([]);
+    setWorkOrderHistory([newVersion, ...workOrderHistory]);
   };
   
 
   const handleApprove = () => {
     if (workOrderHistory.length > 0) {
-        setApprovedWorkOrders(prev => [workOrderHistory[0], ...prev]);
+        // This is where an approval would be sent to a backend in a real app.
+        // For now, we'll just clear the state as if it was saved.
+        toast({
+            title: "Approved",
+            description: "Work order has been approved.",
+        });
         setCurrentStory(initialStoryState);
         setWorkOrderHistory([]);
     }
@@ -188,16 +190,6 @@ export function StoryDoctorClient() {
                       <ChevronRight className="h-6 w-6" />
                   </Button>
               )}
-          </div>
-          
-          <div className="absolute right-1/2 translate-x-1/2" style={{ transform: 'translateX(calc(50% + 20rem))' }}>
-              <VersionHistory 
-                  versions={approvedWorkOrders}
-                  onSelectVersion={() => {}}
-                  currentVersionId={null}
-                  side="right"
-                  label="Approved"
-              />
           </div>
         </div>
     </div>
