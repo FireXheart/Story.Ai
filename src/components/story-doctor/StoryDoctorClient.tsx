@@ -351,7 +351,7 @@ export function StoryDoctorClient() {
                             />
                             {operationLines.length > 1 && (
                                 <Button 
-                                    variant="ghost" 
+                                    variant="ghost" _
                                     size="icon" 
                                     className="rounded-full mx-4"
                                     onClick={() => navigateOperationLine('next')}
@@ -368,7 +368,3 @@ export function StoryDoctorClient() {
     </div>
   );
 }
-
-    
-
-    
