@@ -81,10 +81,13 @@ export function OperationLineHistory({
   const reversedVersions = [...versions].reverse();
   const totalVersions = reversedVersions.length;
 
-  const getTransform = (index: number) => {
-    const isSelected = reversedVersions[index].id === currentVersionId;
-    const zIndex = isSelected ? totalVersions + 1 : totalVersions - index;
-    const scale = 1.1 - (totalVersions - 1 - index) * 0.04;
+  const getTransform = (index: number, totalVisible: number) => {
+    const isSelected = reversedVersions.some(v => v.id === currentVersionId) ? 
+        (visibleVersions.length > index && visibleVersions[index].id === currentVersionId) :
+        index === totalVisible - 1;
+
+    const zIndex = isSelected ? totalVisible + 1 : totalVisible - index;
+    const scale = 1.1 - (totalVisible - 1 - index) * 0.04;
     
     const yOffset = -(index * 10 + 10);
     const rotationX = 60;
@@ -96,16 +99,32 @@ export function OperationLineHistory({
     };
   };
 
+  let visibleVersions = reversedVersions;
+  if (totalVersions > 4) {
+    const currentIndex = reversedVersions.findIndex(v => v.id === currentVersionId);
+    let startIndex = 0;
+    if (currentIndex !== -1) {
+      startIndex = Math.max(0, currentIndex - 3);
+    }
+    if (startIndex + 4 > totalVersions) {
+      startIndex = totalVersions - 4;
+    }
+    visibleVersions = reversedVersions.slice(startIndex, startIndex + 4);
+  }
+  const totalVisibleVersions = visibleVersions.length;
+
+
   return (
     <div
       className="relative flex items-center justify-center"
       style={containerStyle}
     >
-      {reversedVersions.map((version, index) => {
-        const { transform, transformOrigin, zIndex } = getTransform(index);
+      {visibleVersions.map((version, index) => {
+        const { transform, transformOrigin, zIndex } = getTransform(index, totalVisibleVersions);
         const isSelected = version.id === currentVersionId;
 
-        const cardLabel = `Operation line ${index + 1}`;
+        const originalIndex = versions.findIndex(v => v.id === version.id);
+        const cardLabel = `Operation line ${originalIndex + 1}`;
 
         return (
           <div
