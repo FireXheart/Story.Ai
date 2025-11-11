@@ -61,7 +61,7 @@ export function OperationLineHistory({
               key={version.id}
               className="absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out flex items-center justify-center"
               style={{
-                transform: `translateY(-${30}px) scale(1) rotateX(60deg)`,
+                transform: `translateY(-${140}px) scale(1) rotateX(60deg)`,
                 transformOrigin: 'bottom center',
                 zIndex: 1,
                 willChange: 'transform, z-index'
