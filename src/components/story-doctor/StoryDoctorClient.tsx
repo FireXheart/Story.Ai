@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { VersionHistory } from "./VersionHistory";
 import { OperationLineHistory } from "./OperationLineHistory";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { VersionHistorySheet } from "./VersionHistorySheet";
 
 const initialStoryState: Omit<Version, "id"> = {
   complaint: "",
@@ -38,6 +39,7 @@ export function StoryDoctorClient() {
   const [operationLines, setOperationLines] = useState<OperationLine[]>([]);
   const [currentOperationLine, setCurrentOperationLine] = useState<OperationLine | null>(null);
   const [showUpdateButton, setShowUpdateButton] = useState(false);
+  const [isHistorySheetOpen, setIsHistorySheetOpen] = useState(false);
   
   const handleCreateNewVersion = (story: Omit<Version, "id">) => {
     if (!story.complaint || !story.cause || !story.correction) {
@@ -132,6 +134,7 @@ export function StoryDoctorClient() {
   const handleSelectVersion = (version: Version) => {
     setCurrentStory(version);
     setShowUpdateButton(false);
+    setIsHistorySheetOpen(false);
   }
 
   const handleSelectOperationLine = (opLine: OperationLine) => {
@@ -198,7 +201,15 @@ export function StoryDoctorClient() {
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
         <Button variant="link" className="text-muted-foreground hover:text-primary">Suggest Alt.</Button>
         {workOrderHistory.length > 5 && (
-            <Button variant="link" className="text-muted-foreground hover:text-primary">Version History</Button>
+            <VersionHistorySheet 
+                isOpen={isHistorySheetOpen}
+                onOpenChange={setIsHistorySheetOpen}
+                versions={workOrderHistory}
+                onSelectVersion={handleSelectVersion}
+                currentVersionId={currentVersionId}
+            >
+                <Button variant="link" className="text-muted-foreground hover:text-primary">Version History</Button>
+            </VersionHistorySheet>
         )}
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleApprove}>Approve</Button>
       </div>
