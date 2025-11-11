@@ -97,8 +97,8 @@ export function StoryEditor({
   }
 
   return (
-    <Card className="w-96 shadow-lg flex flex-col p-4">
-      <CardContent className="space-y-4 text-left p-0">
+    <Card className="w-96 shadow-lg flex flex-col p-4 min-h-[400px]">
+      <CardContent className="space-y-4 text-left p-0 flex-grow">
         <div className="grid w-full gap-1.5">
           <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
           <Textarea
@@ -111,7 +111,7 @@ export function StoryEditor({
               setStory({ ...story, complaint: e.target.value });
             }}
             className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[24px] resize-none overflow-hidden"
-            rows={1}
+            rows={3}
            />
         </div>
         <div className="grid w-full gap-1.5">
@@ -126,7 +126,7 @@ export function StoryEditor({
               setStory({ ...story, cause: e.target.value });
             }}
             className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[24px] resize-none overflow-hidden"
-            rows={1}
+            rows={3}
            />
         </div>
 
@@ -142,7 +142,7 @@ export function StoryEditor({
             onBlur={handleBlur}
             disabled={isProcessing}
             className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[24px] resize-none overflow-hidden"
-            rows={1}
+            rows={3}
           />
         </div>
       </CardContent>
