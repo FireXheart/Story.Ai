@@ -193,8 +193,6 @@ export function StoryDoctorClient() {
     const currentIdx = workOrderHistory.findIndex(v => v.id === currentVersionId);
   
     if (currentIdx === -1) {
-      // If the current story isn't in the history (e.g. after op line selection),
-      // default to the latest version.
       setCurrentStory(workOrderHistory[0]);
       return;
     }
@@ -220,13 +218,13 @@ export function StoryDoctorClient() {
         return;
     }
 
+    let nextIdx;
     if (direction === 'next') {
-        const nextIdx = (currentIdx + 1) % operationLines.length;
-        handleSelectOperationLine(operationLines[nextIdx]);
+        nextIdx = (currentIdx + 1) % operationLines.length;
     } else {
-        const prevIdx = (currentIdx - 1 + operationLines.length) % operationLines.length;
-        handleSelectOperationLine(operationLines[prevIdx]);
+        nextIdx = (currentIdx - 1 + operationLines.length) % operationLines.length;
     }
+    handleSelectOperationLine(operationLines[nextIdx]);
   };
   
   const isEditingOldVersion = currentVersionId !== null && workOrderHistory.length > 0 && workOrderHistory[0].id !== currentVersionId;
@@ -290,29 +288,42 @@ export function StoryDoctorClient() {
 
           <div className="z-10 relative flex flex-col items-center">
               <div className="flex flex-row items-center">
-                  {workOrderHistory.length > 1 && (
-                      <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="rounded-full mx-4"
-                          onClick={() => navigateVersion('prev')}
-                      >
-                          <ChevronLeft className="h-6 w-6" />
-                      </Button>
-                  )}
-                  
-                  <div className="relative pb-96">
-                    <div className="relative z-10">
-                        <StoryEditor
-                            story={currentStory}
-                            setStory={setCurrentStory}
-                            onSubmit={handleCreateNewVersion}
-                            onUpdate={handleUpdateVersion}
-                            showUpdateButton={showUpdateButton}
-                        />
+                  <div className="relative">
+                    <div className="flex items-center">
+                      {workOrderHistory.length > 1 && (
+                          <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="rounded-full mx-4"
+                              onClick={() => navigateVersion('prev')}
+                          >
+                              <ChevronLeft className="h-6 w-6" />
+                          </Button>
+                      )}
+                      
+                      <div className="relative z-10">
+                          <StoryEditor
+                              story={currentStory}
+                              setStory={setCurrentStory}
+                              onSubmit={handleCreateNewVersion}
+                              onUpdate={handleUpdateVersion}
+                              showUpdateButton={showUpdateButton}
+                          />
+                      </div>
+
+                      {workOrderHistory.length > 1 && (
+                          <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="rounded-full mx-4"
+                              onClick={() => navigateVersion('next')}
+                          >
+                              <ChevronRight className="h-6 w-6" />
+                          </Button>
+                      )}
                     </div>
                     {operationLines.length > 0 && (
-                        <div className="absolute top-full left-1/2 -translate-x-1/2 flex items-center" style={{ transform: 'translate(-50%, -535px)' }}>
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 flex items-center mt-8">
                             {operationLines.length > 1 && (
                               <Button 
                                   variant="ghost" 
@@ -341,25 +352,9 @@ export function StoryDoctorClient() {
                         </div>
                     )}
                   </div>
-
-                  {workOrderHistory.length > 1 && (
-                      <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="rounded-full mx-4"
-                          onClick={() => navigateVersion('next')}
-                      >
-                          <ChevronRight className="h-6 w-6" />
-                      </Button>
-                  )}
               </div>
           </div>
         </div>
     </div>
   );
 }
-
-    
-
-    
-
