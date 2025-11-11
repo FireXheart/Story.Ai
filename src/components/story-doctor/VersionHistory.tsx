@@ -87,7 +87,7 @@ export function VersionHistory({
     const isSelected = sortedVersions[index].id === currentVersionId;
     const zIndex = isSelected ? totalVersions + 1 : totalVersions - index;
     
-    const displayIndex = totalVersions - 1 - index;
+    const displayIndex = index;
     const scale = 1 - (displayIndex * 0.05);
     
     let xOffset = (displayIndex * 20);
