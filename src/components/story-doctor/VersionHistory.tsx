@@ -69,10 +69,9 @@ export function VersionHistory({
       );
   }
 
-  // The versions are already in reverse chronological order (latest first)
   const sortedVersions = React.useMemo(() => {
     if (!currentVersionId) {
-      return [...versions]; // Keep latest first
+      return [...versions];
     }
     const selectedVersion = versions.find(v => v.id === currentVersionId);
     if (!selectedVersion) {
@@ -88,7 +87,6 @@ export function VersionHistory({
     const isSelected = sortedVersions[index].id === currentVersionId;
     const zIndex = isSelected ? totalVersions + 1 : totalVersions - index;
     
-    // Reverse the index for visual stacking from back to front
     const displayIndex = totalVersions - 1 - index;
     const scale = 1 - (displayIndex * 0.05);
     
@@ -114,21 +112,21 @@ export function VersionHistory({
         const { transform, zIndex } = getTransform(index);
         const isSelected = version.id === currentVersionId;
 
-        // The original `versions` array is latest-first. Find the original index to label correctly.
         const originalIndex = versions.findIndex(v => v.id === version.id);
         const originalTotal = versions.length;
 
         let cardLabel = '';
         if (side === 'left') {
-            if (originalIndex === originalTotal - 1) { // Oldest version
+            if (originalIndex === originalTotal - 1) { 
                 cardLabel = "Original";
-            } else if (originalIndex === 0) { // Most recent version
+            } else if (originalIndex === 0 && originalTotal > 1) {
                 cardLabel = "Latest";
+            } else if (originalTotal > 1) {
+                cardLabel = `Version ${originalTotal - 1 - originalIndex}`;
             } else {
-                cardLabel = `${label} ${originalTotal - 1 - originalIndex}`;
+                cardLabel = "Original"
             }
         } else {
-             // For the "Approved" list, we can just use the sorted order index.
             cardLabel = `${label} ${versions.length - versions.findIndex(v => v.id === version.id)}`;
         }
 
