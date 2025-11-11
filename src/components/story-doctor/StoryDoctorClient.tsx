@@ -162,7 +162,7 @@ export function StoryDoctorClient() {
         </Select>
       </div>
 
-      <div className="flex items-center space-x-4 mb-8">
+      <div className="flex items-center space-x-4 mb-4">
         <Button variant="link" className="text-muted-foreground hover:text-primary">Edit</Button>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
         <Button variant="link" className="text-muted-foreground hover:text-primary">Suggest Alt.</Button>
