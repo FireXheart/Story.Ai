@@ -84,7 +84,7 @@ export function OperationLineHistory({
   const getTransform = (index: number) => {
     const isSelected = reversedVersions[index].id === currentVersionId;
     const zIndex = isSelected ? totalVersions + 1 : totalVersions - index;
-    const scale = 1 - (totalVersions - 1 - index) * 0.05;
+    const scale = 1.1 - (totalVersions - 1 - index) * 0.04;
     
     const yOffset = -(index * 10 + 10);
     const rotationX = 60;
