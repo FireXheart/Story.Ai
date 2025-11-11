@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { VersionHistory } from "./VersionHistory";
+import { OperationLineHistory } from "./OperationLineHistory";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const initialStoryState: Omit<Version, "id"> = {
@@ -23,11 +24,19 @@ const initialStoryState: Omit<Version, "id"> = {
   correction: "",
 };
 
+type OperationLine = {
+    id: string;
+    finalVersion: Version;
+    history: Version[];
+};
+
 export function StoryDoctorClient() {
   const { toast } = useToast();
   const [currentStory, setCurrentStory] =
     useState<Omit<Version, "id">>(initialStoryState);
   const [workOrderHistory, setWorkOrderHistory] = useState<Version[]>([]);
+  const [operationLines, setOperationLines] = useState<OperationLine[]>([]);
+  const [currentOperationLine, setCurrentOperationLine] = useState<OperationLine | null>(null);
   
   const handleCreateNewVersion = (story: Omit<Version, "id">) => {
     if (!story.complaint || !story.cause || !story.correction) {
@@ -52,11 +61,17 @@ export function StoryDoctorClient() {
 
   const handleApprove = () => {
     if (workOrderHistory.length > 0) {
-        // This is where an approval would be sent to a backend in a real app.
-        // For now, we'll just clear the state as if it was saved.
+        const finalVersion = workOrderHistory[0];
+        const newOperationLine: OperationLine = {
+            id: crypto.randomUUID(),
+            finalVersion,
+            history: [...workOrderHistory],
+        };
+        setOperationLines([newOperationLine, ...operationLines]);
+
         toast({
             title: "Approved",
-            description: "Work order has been approved.",
+            description: "Work order has been approved and added to operation line.",
         });
         setCurrentStory(initialStoryState);
         setWorkOrderHistory([]);
@@ -102,6 +117,12 @@ export function StoryDoctorClient() {
   const handleSelectVersion = (version: Version) => {
     setCurrentStory(version);
   }
+
+  const handleSelectOperationLine = (opLine: OperationLine) => {
+    setCurrentOperationLine(opLine);
+    setWorkOrderHistory(opLine.history);
+    setCurrentStory(opLine.finalVersion);
+  };
 
   const currentVersionId = workOrderHistory.find(v => 
       v.id === (currentStory as Version).id
@@ -159,37 +180,44 @@ export function StoryDoctorClient() {
               />
           </div>
 
-          <div className="z-10 relative flex flex-row items-center">
-              {workOrderHistory.length > 1 && (
-                  <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="rounded-full mx-4"
-                      onClick={() => navigateVersion('prev')}
-                  >
-                      <ChevronLeft className="h-6 w-6" />
-                  </Button>
-              )}
-              
-              <div className="flex flex-col items-center">
-                <StoryEditor
-                    story={currentStory}
-                    setStory={setCurrentStory}
-                    onSubmit={handleCreateNewVersion}
-                    onCorrectionChange={handleCorrectionChange}
-                />
-              </div>
+          <div className="z-10 relative flex flex-col items-center">
+              <div className="flex flex-row items-center">
+                  {workOrderHistory.length > 1 && (
+                      <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="rounded-full mx-4"
+                          onClick={() => navigateVersion('prev')}
+                      >
+                          <ChevronLeft className="h-6 w-6" />
+                      </Button>
+                  )}
+                  
+                  <div className="flex flex-col items-center">
+                    <StoryEditor
+                        story={currentStory}
+                        setStory={setCurrentStory}
+                        onSubmit={handleCreateNewVersion}
+                        onCorrectionChange={handleCorrectionChange}
+                    />
+                  </div>
 
-              {workOrderHistory.length > 1 && (
-                  <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      className="rounded-full mx-4"
-                      onClick={() => navigateVersion('next')}
-                  >
-                      <ChevronRight className="h-6 w-6" />
-                  </Button>
-              )}
+                  {workOrderHistory.length > 1 && (
+                      <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="rounded-full mx-4"
+                          onClick={() => navigateVersion('next')}
+                      >
+                          <ChevronRight className="h-6 w-6" />
+                      </Button>
+                  )}
+              </div>
+              <OperationLineHistory
+                  versions={operationLines}
+                  onSelectVersion={handleSelectOperationLine}
+                  currentVersionId={currentOperationLine?.id || null}
+              />
           </div>
         </div>
     </div>
