@@ -9,6 +9,7 @@ import type { Version } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState, useRef } from "react";
 import { Textarea } from "@/components/ui/textarea";
+import { RefreshCcw } from "lucide-react";
 
 interface StoryEditorProps {
   story: Omit<Version, "id">;
@@ -63,7 +64,12 @@ export function StoryEditor({
     <Card className="w-96 shadow-lg flex flex-col p-4 min-h-[400px]">
       <CardContent className="space-y-4 text-left p-0 flex-grow">
         <div className="grid w-full gap-1.5">
-          <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
+            <Button variant="ghost" size="icon" className="h-6 w-6">
+              <RefreshCcw className="h-4 w-4" />
+            </Button>
+          </div>
           <Textarea
             ref={complaintRef}
             id="complaint"
