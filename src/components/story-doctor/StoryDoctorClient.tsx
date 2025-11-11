@@ -59,7 +59,7 @@ export function StoryDoctorClient() {
         // 1. Save current work order to a new operation line
         if (latestVersionInHistory) {
             const newOperationLine: OperationLine = {
-                id: crypto.randomUUID(),
+                id: window.crypto.randomUUID(),
                 finalVersion: latestVersionInHistory,
                 history: [...workOrderHistory],
             };
@@ -72,7 +72,7 @@ export function StoryDoctorClient() {
 
         // 2. Create a new work order with the new complaint
         const newWorkOrder: Version = {
-            id: crypto.randomUUID(),
+            id: window.crypto.randomUUID(),
             ...story,
         };
         setWorkOrderHistory([newWorkOrder]);
@@ -80,7 +80,7 @@ export function StoryDoctorClient() {
     } else {
         // Complaint is the same or it's the first version, so just add a new version.
         const newVersion: Version = {
-            id: crypto.randomUUID(),
+            id: window.crypto.randomUUID(),
             ...story,
         };
         setWorkOrderHistory([newVersion, ...workOrderHistory]);
@@ -110,7 +110,7 @@ export function StoryDoctorClient() {
     if (workOrderHistory.length > 0) {
         const finalVersion = workOrderHistory[0];
         const newOperationLine: OperationLine = {
-            id: crypto.randomUUID(),
+            id: window.crypto.randomUUID(),
             finalVersion,
             history: [...workOrderHistory],
         };
@@ -313,3 +313,5 @@ export function StoryDoctorClient() {
     </div>
   );
 }
+
+    
