@@ -203,11 +203,12 @@ export function StoryDoctorClient() {
         <Button variant="link" className="text-muted-foreground hover:text-primary">Edit</Button>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
         <Button variant="link" className="text-muted-foreground hover:text-primary">Suggest Alt.</Button>
+        <Button variant="link" className="text-muted-foreground hover:text-primary">Version History</Button>
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleApprove}>Approve</Button>
       </div>
       
       <div className="w-full flex justify-center items-start relative">
-          <div className="absolute left-1/2 -translate-x-1/2" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(2rem)' }}>
+          <div className="absolute left-1/2 -translate-x-1/2" style={{ transform: 'translateX(calc(-50% - 20rem))' }}>
               <VersionHistory 
                   versions={workOrderHistory}
                   onSelectVersion={handleSelectVersion}
