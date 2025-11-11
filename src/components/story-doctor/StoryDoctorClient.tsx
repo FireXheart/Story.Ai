@@ -324,22 +324,12 @@ export function StoryDoctorClient() {
                     </div>
                     {operationLines.length > 0 && (
                         <div className="absolute top-full left-1/2 -translate-x-1/2 flex items-center mt-[-168px]">
-                            {workOrderHistory.length > 1 && (
-                              <Button 
-                                  variant="ghost" 
-                                  size="icon" 
-                                  className="rounded-full mx-4"
-                                  onClick={() => navigateVersion('prev')}
-                              >
-                                  <ChevronLeft className="h-6 w-6" />
-                              </Button>
-                            )}
                             {operationLines.length > 1 && (
                               <Button 
                                   variant="ghost" 
                                   size="icon" 
                                   className="rounded-full mx-4"
-                                  onClick={() => navigateOperationLine('prev')}
+                                  onClick={() => navigateOperationLine('next')}
                               >
                                   <ChevronLeft className="h-6 w-6" />
                               </Button>
@@ -351,10 +341,10 @@ export function StoryDoctorClient() {
                             />
                             {operationLines.length > 1 && (
                                 <Button 
-                                    variant="ghost" _
+                                    variant="ghost" 
                                     size="icon" 
                                     className="rounded-full mx-4"
-                                    onClick={() => navigateOperationLine('next')}
+                                    onClick={() => navigateOperationLine('prev')}
                                 >
                                     <ChevronRight className="h-6 w-6" />
                                 </Button>
