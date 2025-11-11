@@ -97,7 +97,7 @@ export function StoryEditor({
   }
 
   return (
-    <Card className="w-80 shadow-lg flex flex-col p-4">
+    <Card className="w-96 shadow-lg flex flex-col p-4">
       <CardContent className="space-y-4 text-left p-0">
         <div className="grid w-full gap-1.5">
           <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
