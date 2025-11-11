@@ -286,7 +286,10 @@ export function StoryDoctorClient() {
                         onUpdate={handleUpdateVersion}
                         showUpdateButton={showUpdateButton}
                     />
-                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full pt-2">
+                    <div 
+                      className="absolute bottom-0 left-1/2 -translate-x-1/2"
+                      style={{ transform: 'translate(-50%, calc(100% - 50px))' }}
+                    >
                       <OperationLineHistory
                           versions={operationLines}
                           onSelectVersion={handleSelectOperationLine}
