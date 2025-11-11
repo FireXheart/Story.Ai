@@ -129,7 +129,7 @@ export function VersionHistory({
             }
         } else {
              // For the "Approved" list, we can just use the sorted order index.
-            cardLabel = `${label} ${versions.length - sortedVersions.indexOf(version)}`;
+            cardLabel = `${label} ${versions.length - versions.findIndex(v => v.id === version.id)}`;
         }
 
 
