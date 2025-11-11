@@ -55,7 +55,7 @@ export function OperationLineHistory({
   if (versions.length === 0) {
       const mockVersions = [{ id: "placeholder" }];
       return (
-        <div style={containerStyle} className="relative flex items-center justify-center mt-8">
+        <div style={containerStyle} className="relative flex items-center justify-center">
           {mockVersions.map((version, index) => (
             <div
               key={version.id}
@@ -98,7 +98,7 @@ export function OperationLineHistory({
 
   return (
     <div
-      className="relative flex items-center justify-center mt-8"
+      className="relative flex items-center justify-center"
       style={containerStyle}
     >
       {reversedVersions.map((version, index) => {
