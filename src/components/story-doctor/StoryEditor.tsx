@@ -44,7 +44,7 @@ export function StoryEditor({
   const [complaintText, setComplaintText] = useState(story.complaint);
   const [correctionText, setCorrectionText] = useState(story.correction);
   const [causeText, setCauseText] = useState(story.cause);
-  const [isProcessing, setIsProcessing] = useState(false);
+  const [processingField, setProcessingField] = useState<keyof Omit<Version, "id"> | null>(null);
 
   const complaintRef = useAutoResizeTextarea(complaintText);
   const causeRef = useAutoResizeTextarea(causeText);
@@ -77,7 +77,7 @@ export function StoryEditor({
       });
       return;
     }
-    setIsProcessing(true);
+    setProcessingField(fieldName);
     try {
       const result = await refineCorrection({ text });
       if (result.refinedText) {
@@ -92,7 +92,7 @@ export function StoryEditor({
         description: `Could not process the ${fieldName} text.`,
       });
     } finally {
-      setIsProcessing(false);
+      setProcessingField(null);
     }
   };
 
@@ -102,8 +102,8 @@ export function StoryEditor({
         <div className="grid w-full gap-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRefine(complaintText, setComplaintText, 'complaint')} disabled={isProcessing}>
-              <RefreshCcw className={`h-4 w-4 ${isProcessing ? 'animate-spin' : ''}`} />
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRefine(complaintText, setComplaintText, 'complaint')} disabled={!!processingField}>
+              <RefreshCcw className={`h-4 w-4 ${processingField === 'complaint' ? 'animate-spin' : ''}`} />
             </Button>
           </div>
           <Textarea
@@ -122,8 +122,8 @@ export function StoryEditor({
         <div className="grid w-full gap-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="cause" className="font-bold">Cause:</Label>
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRefine(causeText, setCauseText, 'cause')} disabled={isProcessing}>
-              <RefreshCcw className={`h-4 w-4 ${isProcessing ? 'animate-spin' : ''}`} />
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRefine(causeText, setCauseText, 'cause')} disabled={!!processingField}>
+              <RefreshCcw className={`h-4 w-4 ${processingField === 'cause' ? 'animate-spin' : ''}`} />
             </Button>
           </div>
           <Textarea
@@ -143,8 +143,8 @@ export function StoryEditor({
         <div className="grid w-full gap-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="correction" className="font-bold">Correction:</Label>
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRefine(correctionText, setCorrectionText, 'correction')} disabled={isProcessing}>
-              <RefreshCcw className={`h-4 w-4 ${isProcessing ? 'animate-spin' : ''}`} />
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRefine(correctionText, setCorrectionText, 'correction')} disabled={!!processingField}>
+              <RefreshCcw className={`h-4 w-4 ${processingField === 'correction' ? 'animate-spin' : ''}`} />
             </Button>
           </div>
           <Textarea
