@@ -68,15 +68,30 @@ export function VersionHistory({
       );
   }
 
-  const reversedVersions = [...versions].reverse();
-  const totalVersions = reversedVersions.length;
+  // The versions are already in reverse chronological order (latest first)
+  const sortedVersions = React.useMemo(() => {
+    if (!currentVersionId) {
+      return [...versions]; // Keep latest first
+    }
+    const selectedVersion = versions.find(v => v.id === currentVersionId);
+    if (!selectedVersion) {
+      return [...versions];
+    }
+    const otherVersions = versions.filter(v => v.id !== currentVersionId);
+    return [selectedVersion, ...otherVersions];
+  }, [versions, currentVersionId]);
+
+  const totalVersions = sortedVersions.length;
 
   const getTransform = (index: number) => {
-    const isSelected = reversedVersions[index].id === currentVersionId;
+    const isSelected = sortedVersions[index].id === currentVersionId;
     const zIndex = isSelected ? totalVersions + 1 : totalVersions - index;
-    const scale = 1 - (totalVersions - 1 - index) * 0.05;
     
-    let xOffset = (index * 20);
+    // Reverse the index for visual stacking from back to front
+    const displayIndex = totalVersions - 1 - index;
+    const scale = 1 - (displayIndex * 0.05);
+    
+    let xOffset = (displayIndex * 20);
     if(side === 'left') {
         xOffset = -xOffset;
     }
@@ -94,21 +109,26 @@ export function VersionHistory({
       className="relative flex items-center justify-center"
       style={containerStyle}
     >
-      {reversedVersions.map((version, index) => {
+      {sortedVersions.map((version, index) => {
         const { transform, zIndex } = getTransform(index);
         const isSelected = version.id === currentVersionId;
 
+        // The original `versions` array is latest-first. Find the original index to label correctly.
+        const originalIndex = versions.findIndex(v => v.id === version.id);
+        const originalTotal = versions.length;
+
         let cardLabel = '';
         if (side === 'left') {
-            if (index === 0) {
+            if (originalIndex === originalTotal - 1) { // Oldest version
                 cardLabel = "Original";
-            } else if (index === totalVersions - 1) {
+            } else if (originalIndex === 0) { // Most recent version
                 cardLabel = "Latest";
             } else {
-                cardLabel = `${label} ${index}`;
+                cardLabel = `${label} ${originalTotal - 1 - originalIndex}`;
             }
         } else {
-            cardLabel = `${label} ${index + 1}`;
+             // For the "Approved" list, we can just use the sorted order index.
+            cardLabel = `${label} ${versions.length - sortedVersions.indexOf(version)}`;
         }
 
 
