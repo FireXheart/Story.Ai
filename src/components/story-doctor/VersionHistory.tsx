@@ -81,11 +81,12 @@ export function VersionHistory({
     return [selectedVersion, ...otherVersions];
   }, [versions, currentVersionId]);
 
-  const totalVersions = sortedVersions.length;
+  const visibleVersions = sortedVersions.slice(0, 5);
+  const totalVisibleVersions = visibleVersions.length;
 
   const getTransform = (index: number) => {
-    const isSelected = sortedVersions[index].id === currentVersionId;
-    const zIndex = isSelected ? totalVersions + 1 : totalVersions - index;
+    const isSelected = visibleVersions[index].id === currentVersionId;
+    const zIndex = isSelected ? totalVisibleVersions + 1 : totalVisibleVersions - index;
     
     const displayIndex = index;
     const scale = 1 - (displayIndex * 0.05);
@@ -108,7 +109,7 @@ export function VersionHistory({
       className="relative flex items-center justify-center"
       style={containerStyle}
     >
-      {sortedVersions.map((version, index) => {
+      {visibleVersions.map((version, index) => {
         const { transform, zIndex } = getTransform(index);
         const isSelected = version.id === currentVersionId;
 
