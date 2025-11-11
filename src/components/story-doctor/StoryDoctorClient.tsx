@@ -43,6 +43,7 @@ export function StoryDoctorClient() {
   const [isHistorySheetOpen, setIsHistorySheetOpen] = useState(false);
   
   const handleCreateNewVersion = (story: Omit<Version, "id">) => {
+    if (typeof window === 'undefined') return;
     if (!story.complaint || !story.cause || !story.correction) {
         toast({
             variant: "destructive",
@@ -107,6 +108,7 @@ export function StoryDoctorClient() {
 
 
   const handleApprove = () => {
+    if (typeof window === 'undefined') return;
     if (workOrderHistory.length > 0) {
         const finalVersion = workOrderHistory[0];
         const newOperationLine: OperationLine = {
@@ -288,7 +290,7 @@ export function StoryDoctorClient() {
                             showUpdateButton={showUpdateButton}
                         />
                     </div>
-                    <div className="absolute top-full left-1/2 -translate-x-1/2" style={{ transform: 'translate(-50%, -510px)' }}>
+                    <div className="absolute top-full left-1/2 -translate-x-1/2" style={{ transform: 'translate(-50%, -485px)' }}>
                       <OperationLineHistory
                           versions={operationLines}
                           onSelectVersion={handleSelectOperationLine}
