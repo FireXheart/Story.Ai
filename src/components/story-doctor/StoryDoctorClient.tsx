@@ -18,6 +18,7 @@ import { VersionHistory } from "./VersionHistory";
 import { OperationLineHistory } from "./OperationLineHistory";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { VersionHistorySheet } from "./VersionHistorySheet";
+import { suggestCauseCorrection } from "@/app/actions";
 
 const initialStoryState: Omit<Version, "id"> = {
   complaint: "",
@@ -144,6 +145,44 @@ export function StoryDoctorClient() {
     setShowUpdateButton(false);
   };
 
+  const handleSuggestAlternate = async () => {
+    if (!currentStory.complaint) {
+        toast({
+            variant: "destructive",
+            title: "Cannot Suggest",
+            description: "Please enter a complaint before suggesting an alternative.",
+        });
+        return;
+    }
+
+    toast({
+        title: "Generating Suggestions",
+        description: "The AI is thinking...",
+    });
+
+    try {
+        const result = await suggestCauseCorrection({ complaint: currentStory.complaint });
+        if (result.cause && result.correction) {
+            setCurrentStory(prev => ({
+                ...prev,
+                cause: result.cause,
+                correction: result.correction,
+            }));
+            toast({
+                title: "Suggestions Added",
+                description: "Cause and correction have been updated.",
+            });
+        }
+    } catch (error) {
+        console.error("Error suggesting alternative:", error);
+        toast({
+            variant: "destructive",
+            title: "Suggestion Failed",
+            description: "Could not generate suggestions.",
+        });
+    }
+  };
+
   const currentVersionId = workOrderHistory.find(v => 
       v.id === (currentStory as Version).id
   )?.id || workOrderHistory[0]?.id || null;
@@ -199,7 +238,7 @@ export function StoryDoctorClient() {
       <div className="flex items-center space-x-4">
         <Button variant="link" className="text-muted-foreground hover:text-primary">Edit</Button>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
-        <Button variant="link" className="text-muted-foreground hover:text-primary">Suggest Alt.</Button>
+        <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleSuggestAlternate}>Suggest Alt.</Button>
         {workOrderHistory.length > 5 && (
             <VersionHistorySheet 
                 isOpen={isHistorySheetOpen}
