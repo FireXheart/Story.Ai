@@ -64,34 +64,37 @@ export function StoryEditor({
     });
   }
 
-  const handleRefineComplaint = async () => {
-    if (!complaintText.trim()) {
-        toast({
-            variant: "destructive",
-            title: "Cannot refine empty text",
-            description: "Please enter a complaint before refining.",
-        });
-        return;
+  const handleRefine = async (
+    text: string, 
+    setter: (value: string) => void, 
+    fieldName: keyof Omit<Version, "id">
+  ) => {
+    if (!text.trim()) {
+      toast({
+        variant: "destructive",
+        title: `Cannot refine empty text`,
+        description: `Please enter a ${fieldName} before refining.`,
+      });
+      return;
     }
     setIsProcessing(true);
     try {
-        const result = await refineCorrection({ text: complaintText });
-        if (result.refinedText) {
-            setComplaintText(result.refinedText);
-            setStory({ ...story, complaint: result.refinedText });
-        }
+      const result = await refineCorrection({ text });
+      if (result.refinedText) {
+        setter(result.refinedText);
+        setStory({ ...story, [fieldName]: result.refinedText });
+      }
     } catch (error) {
-        console.error("Error refining correction:", error);
-        toast({
-            variant: "destructive",
-            title: "Refinement Failed",
-            description: "Could not process the complaint text.",
-        });
+      console.error(`Error refining ${fieldName}:`, error);
+      toast({
+        variant: "destructive",
+        title: "Refinement Failed",
+        description: `Could not process the ${fieldName} text.`,
+      });
     } finally {
-        setIsProcessing(false);
+      setIsProcessing(false);
     }
   };
-
 
   return (
     <Card className="w-96 shadow-lg flex flex-col p-4 min-h-[400px]">
@@ -99,7 +102,7 @@ export function StoryEditor({
         <div className="grid w-full gap-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleRefineComplaint} disabled={isProcessing}>
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRefine(complaintText, setComplaintText, 'complaint')} disabled={isProcessing}>
               <RefreshCcw className={`h-4 w-4 ${isProcessing ? 'animate-spin' : ''}`} />
             </Button>
           </div>
@@ -119,8 +122,8 @@ export function StoryEditor({
         <div className="grid w-full gap-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="cause" className="font-bold">Cause:</Label>
-            <Button variant="ghost" size="icon" className="h-6 w-6">
-              <RefreshCcw className="h-4 w-4" />
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRefine(causeText, setCauseText, 'cause')} disabled={isProcessing}>
+              <RefreshCcw className={`h-4 w-4 ${isProcessing ? 'animate-spin' : ''}`} />
             </Button>
           </div>
           <Textarea
@@ -140,8 +143,8 @@ export function StoryEditor({
         <div className="grid w-full gap-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="correction" className="font-bold">Correction:</Label>
-            <Button variant="ghost" size="icon" className="h-6 w-6">
-              <RefreshCcw className="h-4 w-4" />
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRefine(correctionText, setCorrectionText, 'correction')} disabled={isProcessing}>
+              <RefreshCcw className={`h-4 w-4 ${isProcessing ? 'animate-spin' : ''}`} />
             </Button>
           </div>
           <Textarea
