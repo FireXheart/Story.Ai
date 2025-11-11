@@ -185,27 +185,31 @@ export function StoryDoctorClient() {
     }
   };
 
-  const currentVersionId = workOrderHistory.find(v => 
-      v.id === (currentStory as Version).id
-  )?.id || workOrderHistory[0]?.id || null;
+  const currentVersionId = 'id' in currentStory ? currentStory.id : null;
 
   const navigateVersion = (direction: 'next' | 'prev') => {
     if (workOrderHistory.length < 2) return;
-
+  
     const currentIdx = workOrderHistory.findIndex(v => v.id === currentVersionId);
-    if (currentIdx === -1 && workOrderHistory.length > 0) {
-        setCurrentStory(workOrderHistory[0]);
-        return;
+  
+    if (currentIdx === -1) {
+      // If the current story isn't in the history (e.g. after op line selection),
+      // default to the latest version.
+      setCurrentStory(workOrderHistory[0]);
+      return;
     }
-
+  
+    let nextIdx;
     if (direction === 'next') {
-      const nextIdx = Math.max(0, currentIdx - 1);
-      setCurrentStory(workOrderHistory[nextIdx]);
-    } else {
-      const prevIdx = Math.min(workOrderHistory.length - 1, currentIdx + 1);
-      setCurrentStory(workOrderHistory[prevIdx]);
+      nextIdx = Math.max(0, currentIdx - 1);
+    } else { // 'prev'
+      nextIdx = Math.min(workOrderHistory.length - 1, currentIdx + 1);
     }
-    setShowUpdateButton(false);
+  
+    if (nextIdx !== currentIdx) {
+      setCurrentStory(workOrderHistory[nextIdx]);
+      setShowUpdateButton(false);
+    }
   };
 
   const navigateOperationLine = (direction: 'next' | 'prev') => {
@@ -358,3 +362,4 @@ export function StoryDoctorClient() {
     
 
     
+
