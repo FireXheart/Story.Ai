@@ -124,6 +124,7 @@ export function StoryDoctorClient() {
         });
         setCurrentStory(initialStoryState);
         setWorkOrderHistory([]);
+        setCurrentOperationLine(null);
     }
     else {
         toast({
@@ -211,20 +212,37 @@ export function StoryDoctorClient() {
   };
 
   const navigateOperationLine = (direction: 'next' | 'prev') => {
-    if (operationLines.length < 2) return;
-    const currentIdx = operationLines.findIndex(v => v.id === currentOperationLine?.id);
-    if (currentIdx === -1 && operationLines.length > 0) {
-        handleSelectOperationLine(operationLines[0]);
-        return;
-    }
-
+    const lines = [null, ...operationLines];
+    const currentIdx = lines.findIndex(v => v?.id === currentOperationLine?.id);
+    
     let nextIdx;
     if (direction === 'next') {
-        nextIdx = (currentIdx + 1) % operationLines.length;
+        nextIdx = (currentIdx + 1) % lines.length;
     } else {
-        nextIdx = (currentIdx - 1 + operationLines.length) % operationLines.length;
+        nextIdx = (currentIdx - 1 + lines.length) % lines.length;
     }
-    handleSelectOperationLine(operationLines[nextIdx]);
+
+    const nextOpLine = lines[nextIdx];
+    if (nextOpLine) {
+        handleSelectOperationLine(nextOpLine);
+    } else {
+        setCurrentOperationLine(null);
+        setCurrentStory(workOrderHistory[0] || initialStoryState);
+    }
+  };
+  
+  const handleWorkOrderSelect = (value: string) => {
+    if (value === "current") {
+      setCurrentOperationLine(null);
+      // This is tricky. We need to restore the state of the work-in-progress.
+      // For now, let's just reset to the latest version of it. A more robust solution might need to save/restore WIP state.
+      setCurrentStory(workOrderHistory[0] || initialStoryState);
+    } else {
+      const selectedOpLine = operationLines.find(op => op.id === value);
+      if (selectedOpLine) {
+        handleSelectOperationLine(selectedOpLine);
+      }
+    }
   };
   
   const isEditingOldVersion = currentVersionId !== null && workOrderHistory.length > 0 && workOrderHistory[0].id !== currentVersionId;
@@ -246,13 +264,17 @@ export function StoryDoctorClient() {
     <div className="flex flex-col items-center min-h-screen">
       <Header />
       <div className="w-full max-w-xs mb-4">
-        <Select>
+        <Select onValueChange={handleWorkOrderSelect} value={currentOperationLine?.id || "current"}>
           <SelectTrigger>
-            <SelectValue placeholder="Work Order" />
+            <SelectValue placeholder="Select Work Order" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="wo">Work Order</SelectItem>
-            <SelectItem value="ol">Operation line</SelectItem>
+            <SelectItem value="current">Current Work Order</SelectItem>
+            {operationLines.map((opLine, index) => (
+                <SelectItem key={opLine.id} value={opLine.id}>
+                    {`Work Order ${operationLines.length - index}`}
+                </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
