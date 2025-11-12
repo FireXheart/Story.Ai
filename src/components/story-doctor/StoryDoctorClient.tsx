@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { VersionHistory } from "./VersionHistory";
-import { OperationLineHistory } from "./OperationLineHistory";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { VersionHistorySheet } from "./VersionHistorySheet";
 import { suggestCauseCorrection } from "@/app/actions";
@@ -210,26 +209,6 @@ export function StoryDoctorClient() {
       setShowUpdateButton(false);
     }
   };
-
-  const navigateOperationLine = (direction: 'next' | 'prev') => {
-    const lines = [null, ...operationLines];
-    const currentIdx = lines.findIndex(v => v?.id === currentOperationLine?.id);
-    
-    let nextIdx;
-    if (direction === 'next') {
-        nextIdx = (currentIdx + 1) % lines.length;
-    } else {
-        nextIdx = (currentIdx - 1 + lines.length) % lines.length;
-    }
-
-    const nextOpLine = lines[nextIdx];
-    if (nextOpLine) {
-        handleSelectOperationLine(nextOpLine);
-    } else {
-        setCurrentOperationLine(null);
-        setCurrentStory(workOrderHistory[0] || initialStoryState);
-    }
-  };
   
   const handleWorkOrderSelect = (value: string) => {
     if (value === "current") {
@@ -298,30 +277,34 @@ export function StoryDoctorClient() {
       </div>
       
       <div className="w-full flex justify-center items-start relative mt-4">
-          <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(calc(2rem - 24px))' }}>
-              <VersionHistory 
-                  versions={workOrderHistory}
-                  onSelectVersion={handleSelectVersion}
-                  currentVersionId={currentVersionId}
-                  side="left"
-                  label="W.O."
-              />
-          </div>
+          {workOrderHistory.length > 1 && (
+            <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(calc(2rem - 24px))' }}>
+                <VersionHistory 
+                    versions={workOrderHistory}
+                    onSelectVersion={handleSelectVersion}
+                    currentVersionId={currentVersionId}
+                    side="left"
+                    label="W.O."
+                />
+            </div>
+          )}
 
           <div className="z-10 relative flex flex-col items-center">
               <div className="flex flex-row items-center">
                   <div className="relative">
                     <div className="flex items-center">
-                      {workOrderHistory.length > 1 && (
-                          <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="rounded-full mx-4"
-                              onClick={() => navigateVersion('prev')}
-                          >
-                              <ChevronLeft className="h-6 w-6" />
-                          </Button>
-                      )}
+                      <div className="w-16 h-10 flex-shrink-0">
+                        {workOrderHistory.length > 1 && (
+                            <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="rounded-full"
+                                onClick={() => navigateVersion('prev')}
+                            >
+                                <ChevronLeft className="h-6 w-6" />
+                            </Button>
+                        )}
+                      </div>
                       
                       <div className="relative z-10">
                           <StoryEditor
@@ -333,50 +316,19 @@ export function StoryDoctorClient() {
                           />
                       </div>
 
-                      {workOrderHistory.length > 1 && (
-                          <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="rounded-full mx-4"
-                              onClick={() => navigateVersion('next')}
-                          >
-                              <ChevronRight className="h-6 w-6" />
-                          </Button>
-                      )}
+                      <div className="w-16 h-10 flex-shrink-0 flex justify-end">
+                        {workOrderHistory.length > 1 && (
+                            <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="rounded-full"
+                                onClick={() => navigateVersion('next')}
+                            >
+                                <ChevronRight className="h-6 w-6" />
+                            </Button>
+                        )}
+                      </div>
                     </div>
-                    {operationLines.length > 0 && (
-                        <div className="absolute top-full left-1/2 -translate-x-1/2 flex items-center justify-center mt-[-108px] w-[528px]">
-                            <div className="w-16 h-10 flex-shrink-0">
-                                {operationLines.length > 1 && (
-                                <Button 
-                                    variant="ghost" 
-                                    size="icon" 
-                                    className="rounded-full"
-                                    onClick={() => navigateOperationLine('next')}
-                                >
-                                    <ChevronLeft className="h-6 w-6" />
-                                </Button>
-                                )}
-                            </div>
-                            <OperationLineHistory
-                                versions={operationLines}
-                                onSelectVersion={handleSelectOperationLine}
-                                currentVersionId={currentOperationLine?.id || null}
-                            />
-                            <div className="w-16 h-10 flex-shrink-0 flex justify-end">
-                                {operationLines.length > 1 && (
-                                <Button 
-                                    variant="ghost" 
-                                    size="icon" 
-                                    className="rounded-full"
-                                    onClick={() => navigateOperationLine('prev')}
-                                >
-                                    <ChevronRight className="h-6 w-6" />
-                                </Button>
-                                )}
-                            </div>
-                        </div>
-                    )}
                   </div>
               </div>
           </div>
