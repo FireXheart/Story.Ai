@@ -1,3 +1,4 @@
+import { Button } from "../ui/button";
 import { ThemeToggle } from "../theme-toggle";
 
 export function Header() {
@@ -6,7 +7,8 @@ export function Header() {
       <h1 className="text-4xl font-bold">
         Story.ai
       </h1>
-      <div className="absolute right-4 top-1/2 -translate-y-1/2">
+      <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center space-x-2">
+        <Button variant="outline">Import</Button>
         <ThemeToggle />
       </div>
     </header>
