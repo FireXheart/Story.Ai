@@ -223,6 +223,29 @@ export function StoryDoctorClient() {
       }
     }
   };
+
+  const handleImport = (data: any[]) => {
+    if (typeof window === 'undefined') return;
+    const newOperationLines: OperationLine[] = data.map((row: any) => {
+      const versionId = window.crypto.randomUUID();
+      const version: Version = {
+        id: versionId,
+        complaint: row.Complaint || "",
+        cause: row.Cause || "",
+        correction: row.Correction || "",
+      };
+      return {
+        id: window.crypto.randomUUID(),
+        finalVersion: version,
+        history: [version],
+      };
+    });
+    setOperationLines(prev => [...newOperationLines, ...prev]);
+    toast({
+        title: "Import Successful",
+        description: `${newOperationLines.length} work orders have been imported.`,
+    });
+  };
   
   const isEditingOldVersion = currentVersionId !== null && workOrderHistory.length > 0 && workOrderHistory[0].id !== currentVersionId;
 
@@ -241,7 +264,7 @@ export function StoryDoctorClient() {
 
   return (
     <div className="flex flex-col items-center min-h-screen">
-      <Header />
+      <Header onImport={handleImport} />
       <div className="w-full max-w-xs mb-4">
         <Select onValueChange={handleWorkOrderSelect} value={currentOperationLine?.id || "current"}>
           <SelectTrigger>
@@ -277,17 +300,17 @@ export function StoryDoctorClient() {
       </div>
       
       <div className="w-full flex justify-center items-start relative mt-4">
-          {workOrderHistory.length > 1 && (
-            <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(calc(2rem - 24px))' }}>
-                <VersionHistory 
-                    versions={workOrderHistory}
-                    onSelectVersion={handleSelectVersion}
-                    currentVersionId={currentVersionId}
-                    side="left"
-                    label="W.O."
-                />
+          <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(calc(2rem - 24px))' }}>
+                {workOrderHistory.length > 1 && (
+                    <VersionHistory 
+                        versions={workOrderHistory}
+                        onSelectVersion={handleSelectVersion}
+                        currentVersionId={currentVersionId}
+                        side="left"
+                        label="W.O."
+                    />
+                )}
             </div>
-          )}
 
           <div className="z-10 relative flex flex-col items-center">
               <div className="flex flex-row items-center">
