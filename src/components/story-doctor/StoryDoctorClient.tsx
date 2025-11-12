@@ -299,7 +299,6 @@ export function StoryDoctorClient() {
       
       <div className="w-full flex justify-center items-start relative mt-4">
           <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(calc(2rem - 24px))' }}>
-              <div className="text-sm font-medium text-muted-foreground mb-2">Operation Line Version Stack</div>
               <VersionHistory 
                   versions={workOrderHistory}
                   onSelectVersion={handleSelectVersion}
