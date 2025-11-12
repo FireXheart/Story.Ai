@@ -345,8 +345,8 @@ export function StoryDoctorClient() {
                       )}
                     </div>
                     {operationLines.length > 0 && (
-                        <div className="absolute top-full left-1/2 -translate-x-1/2 flex items-center mt-[-108px]">
-                             <div className="w-16 h-10">
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 flex items-center justify-center mt-[-108px] w-[528px]">
+                            <div className="w-16 h-10 flex-shrink-0">
                                 {operationLines.length > 1 && (
                                 <Button 
                                     variant="ghost" 
@@ -363,7 +363,7 @@ export function StoryDoctorClient() {
                                 onSelectVersion={handleSelectOperationLine}
                                 currentVersionId={currentOperationLine?.id || null}
                             />
-                            <div className="w-16 h-10 flex justify-end">
+                            <div className="w-16 h-10 flex-shrink-0 flex justify-end">
                                 {operationLines.length > 1 && (
                                 <Button 
                                     variant="ghost" 
@@ -380,6 +380,18 @@ export function StoryDoctorClient() {
                   </div>
               </div>
           </div>
+          <div className="absolute right-1/2 -translate-x-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(50% + 18rem)) translateY(calc(2rem - 24px))' }}>
+                <VersionHistory
+                    versions={operationLines.map(op => op.finalVersion)}
+                    onSelectVersion={(version) => {
+                        const opLine = operationLines.find(op => op.finalVersion.id === version.id);
+                        if (opLine) handleSelectOperationLine(opLine);
+                    }}
+                    currentVersionId={currentOperationLine?.finalVersion.id || null}
+                    side="right"
+                    label="Approved"
+                />
+            </div>
         </div>
     </div>
   );
