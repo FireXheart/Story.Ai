@@ -298,7 +298,8 @@ export function StoryDoctorClient() {
       </div>
       
       <div className="w-full flex justify-center items-start relative mt-4">
-          <div className="absolute left-1/2 -translate-x-1/2" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(2rem)' }}>
+          <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(calc(2rem - 24px))' }}>
+              <div className="text-sm font-medium text-muted-foreground mb-2">Operation Line Version Stack</div>
               <VersionHistory 
                   versions={workOrderHistory}
                   onSelectVersion={handleSelectVersion}
@@ -345,32 +346,36 @@ export function StoryDoctorClient() {
                       )}
                     </div>
                     {operationLines.length > 0 && (
-                        <div className="absolute top-full left-1/2 -translate-x-1/2 flex items-center mt-[-168px]">
-                            {operationLines.length > 1 && (
-                              <Button 
-                                  variant="ghost" 
-                                  size="icon" 
-                                  className="rounded-full mx-4"
-                                  onClick={() => navigateOperationLine('next')}
-                              >
-                                  <ChevronLeft className="h-6 w-6" />
-                              </Button>
-                            )}
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 flex items-center mt-[-108px]">
+                             <div className="w-16 h-10">
+                                {operationLines.length > 1 && (
+                                <Button 
+                                    variant="ghost" 
+                                    size="icon" 
+                                    className="rounded-full"
+                                    onClick={() => navigateOperationLine('next')}
+                                >
+                                    <ChevronLeft className="h-6 w-6" />
+                                </Button>
+                                )}
+                            </div>
                             <OperationLineHistory
                                 versions={operationLines}
                                 onSelectVersion={handleSelectOperationLine}
                                 currentVersionId={currentOperationLine?.id || null}
                             />
-                            {operationLines.length > 1 && (
+                            <div className="w-16 h-10 flex justify-end">
+                                {operationLines.length > 1 && (
                                 <Button 
                                     variant="ghost" 
                                     size="icon" 
-                                    className="rounded-full mx-4"
+                                    className="rounded-full"
                                     onClick={() => navigateOperationLine('prev')}
                                 >
                                     <ChevronRight className="h-6 w-6" />
                                 </Button>
-                            )}
+                                )}
+                            </div>
                         </div>
                     )}
                   </div>
