@@ -178,6 +178,8 @@ export function StoryDoctorClient() {
   };
 
   const currentVersionId = 'id' in currentStory ? currentStory.id : null;
+  const isWipVersionSelected = wipWorkOrderHistory.some(v => v.id === currentVersionId);
+  const isOpLineVersionSelected = workOrderHistory.some(v => v.id === currentVersionId);
   
   const handleWorkOrderSelect = (value: string) => {
     if (value === "current") {
@@ -303,7 +305,7 @@ export function StoryDoctorClient() {
                 <VersionHistory 
                     versions={wipWorkOrderHistory.length > 0 ? wipWorkOrderHistory : blankHistory}
                     onSelectVersion={handleSelectVersion}
-                    currentVersionId={currentVersionId}
+                    currentVersionId={isWipVersionSelected ? currentVersionId : null}
                     side="left"
                     isBlank={showBlankState && wipWorkOrderHistory.length === 0}
                 />
@@ -325,7 +327,7 @@ export function StoryDoctorClient() {
                       <VersionHistory 
                           versions={activeHistoryForDisplay}
                           onSelectVersion={handleSelectVersion}
-                          currentVersionId={currentVersionId}
+                          currentVersionId={isOpLineVersionSelected ? currentVersionId : null}
                           side="right"
                           label="Operation Line"
                       />
