@@ -276,42 +276,31 @@ export function StoryDoctorClient() {
   };
   
   useEffect(() => {
-    // If there's no version ID, we're on a new, unsaved work order. Don't show update.
     if (!currentVersionId) {
       setShowUpdateButton(false);
       return;
     }
   
-    // Determine which history list to check against
     const historyList = currentOperationLine ? workOrderHistory : wipWorkOrderHistory;
-    
-    // Find the original state of the currently viewed version in its history
     const originalVersionInState = historyList.find(v => v.id === currentVersionId);
   
-    // If we can't find it in history, something is wrong. Don't show update.
     if (!originalVersionInState) {
       setShowUpdateButton(false);
       return;
     }
-
-    // Check if we are viewing a historical version (not the latest WIP)
+  
     const isViewingHistoricalWip = !currentOperationLine && wipWorkOrderHistory.length > 0 && currentVersionId !== wipWorkOrderHistory[0].id;
     const isViewingOperationLine = !!currentOperationLine;
-
-    // Only show the update button if we are viewing a historical version
+  
     if (isViewingHistoricalWip || isViewingOperationLine) {
-        // Check if any field has changed from its original state
         const hasChanged = 
             originalVersionInState.cause !== currentStory.cause || 
             originalVersionInState.correction !== currentStory.correction || 
             originalVersionInState.complaint !== currentStory.complaint;
-        
         setShowUpdateButton(hasChanged);
     } else {
-        // This is the latest, active WIP version. Never show update button.
         setShowUpdateButton(false);
     }
-  
   }, [currentStory, currentVersionId, workOrderHistory, wipWorkOrderHistory, currentOperationLine]);
 
   const activeHistoryForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [];
@@ -407,21 +396,4 @@ export function StoryDoctorClient() {
     </div>
   );
 }
- 
-    
 
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
-
-    
