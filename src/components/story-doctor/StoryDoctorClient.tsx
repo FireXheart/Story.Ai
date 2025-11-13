@@ -309,7 +309,7 @@ export function StoryDoctorClient() {
 
   const activeHistoryForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [];
   const showOpLineHistoryButton = activeHistoryForDisplay.length > 1;
-  const showWipHistoryButton = wipWorkOrderHistory.length > 1;
+  const showWipHistoryButton = wipWorkOrderHistory.length > 5;
   
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -415,3 +415,4 @@ export function StoryDoctorClient() {
 
     
 
+    
