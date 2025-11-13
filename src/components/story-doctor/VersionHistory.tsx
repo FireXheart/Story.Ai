@@ -118,15 +118,7 @@ export function VersionHistory({
 
         let cardLabel = '';
         if (side === 'left') {
-            if (originalIndex === originalTotal - 1) { 
-                cardLabel = "Original";
-            } else if (originalIndex === 0 && originalTotal > 1) {
-                cardLabel = "Latest";
-            } else if (originalTotal > 1) {
-                cardLabel = `Version ${originalTotal - 1 - originalIndex}`;
-            } else {
-                cardLabel = "Original"
-            }
+            cardLabel = `Operation line ${originalTotal - originalIndex}`;
         } else {
             cardLabel = `${label} ${versions.length - versions.findIndex(v => v.id === version.id)}`;
         }
