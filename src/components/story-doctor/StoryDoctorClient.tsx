@@ -226,21 +226,42 @@ export function StoryDoctorClient() {
 
   const handleImport = (data: any[]) => {
     if (typeof window === 'undefined') return;
-    const newOperationLines: OperationLine[] = data.map((row: any) => {
-      const versionId = window.crypto.randomUUID();
-      const version: Version = {
-        id: versionId,
-        complaint: row.Complaint || "",
-        cause: row.Cause || "",
-        correction: row.Correction || "",
-      };
-      return {
-        id: window.crypto.randomUUID(),
-        finalVersion: version,
-        history: [version],
-      };
+
+    const workOrders = new Map<string, Version[]>();
+
+    data.forEach((row: any) => {
+        const workOrderId = row['Work Order ID'] || `wo-${window.crypto.randomUUID()}`;
+        
+        if (!workOrders.has(workOrderId)) {
+            workOrders.set(workOrderId, []);
+        }
+
+        const version: Version = {
+            id: window.crypto.randomUUID(),
+            complaint: row.Complaint || "",
+            cause: row.Cause || "",
+            correction: row.Correction || "",
+        };
+
+        workOrders.get(workOrderId)!.push(version);
     });
+
+    const newOperationLines: OperationLine[] = Array.from(workOrders.entries()).map(([_, versions]) => {
+        // Assuming the last entry for a work order in the sheet is the latest/final one.
+        // You might need to sort by a date if available.
+        const reversedVersions = [...versions].reverse();
+        const finalVersion = reversedVersions[0];
+
+        return {
+            id: window.crypto.randomUUID(),
+            finalVersion: finalVersion,
+            history: reversedVersions,
+        };
+    });
+
+
     setOperationLines(prev => [...newOperationLines, ...prev]);
+
     toast({
         title: "Import Successful",
         description: `${newOperationLines.length} work orders have been imported.`,
