@@ -276,30 +276,39 @@ export function StoryDoctorClient() {
   };
   
   useEffect(() => {
+    // If there's no version ID, it's a new story, so no update button.
     if (!currentVersionId) {
       setShowUpdateButton(false);
       return;
     }
   
+    // Determine which history stack to search for the original version.
     const historyToSearch = currentOperationLine ? workOrderHistory : wipWorkOrderHistory;
     
     const originalVersionInState = historyToSearch.find(v => v.id === currentVersionId);
   
+    // If we can't find the original version, something is wrong. Hide the button.
     if (!originalVersionInState) {
       setShowUpdateButton(false);
       return;
     }
   
-    // Don't show update button for the latest, unsubmitted version in the WIP history
+    // The "Update" button is for modifying an *existing* version. 
+    // The latest version in the WIP stack is not considered "existing" yet for updates,
+    // it's the one you submit to create a *new* version.
+    // Therefore, if the current story is the head of the WIP list, we should not show the update button.
     if (!currentOperationLine && wipWorkOrderHistory.length > 0 && wipWorkOrderHistory[0].id === currentVersionId) {
       setShowUpdateButton(false);
       return;
     }
     
+    // Check if only cause or correction has changed.
     const hasCauseChanged = originalVersionInState.cause !== currentStory.cause;
     const hasCorrectionChanged = originalVersionInState.correction !== currentStory.correction;
+    const hasComplaintChanged = originalVersionInState.complaint !== currentStory.complaint;
   
-    if (hasCauseChanged || hasCorrectionChanged) {
+    // Show the update button only if cause or correction has changed, but complaint has NOT.
+    if ((hasCauseChanged || hasCorrectionChanged) && !hasComplaintChanged) {
       setShowUpdateButton(true);
     } else {
       setShowUpdateButton(false);
