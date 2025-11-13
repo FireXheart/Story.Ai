@@ -60,8 +60,8 @@ export function VersionHistory({
         <div style={containerStyle}>
             <div className="absolute inset-0 flex items-center justify-center">
                 <VersionCard 
-                  label={label.startsWith("Approved") ? "Approved" : "History"} 
-                  isVisible={false} 
+                  label={"History"} 
+                  isVisible={true} 
                   side={side} 
                   isSelected={false}
                 />

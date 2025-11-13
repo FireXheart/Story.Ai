@@ -328,7 +328,15 @@ export function StoryDoctorClient() {
       </div>
       
       <div className="w-full flex justify-center items-start relative mt-4">
-        <div className="absolute right-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(50% + 18rem)) translateY(calc(2rem - 24px))' }}>
+        <div className="absolute left-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(calc(2rem - 24px))' }}>
+              <VersionHistory 
+                  versions={[]}
+                  onSelectVersion={() => {}}
+                  currentVersionId={null}
+                  side="left"
+              />
+          </div>
+          <div className="absolute right-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(50% + 18rem)) translateY(calc(2rem - 24px))' }}>
               {historyForDisplay.length > 1 && (
                   <>
                       <VersionHistory 
