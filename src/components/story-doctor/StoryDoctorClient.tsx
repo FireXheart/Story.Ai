@@ -248,7 +248,7 @@ export function StoryDoctorClient() {
             <SelectValue placeholder="Select Work Order" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="current">Current Work Order</SelectItem>
+            <SelectItem value="current">Select Work Order</SelectItem>
             {operationLines.map((opLine, index) => (
                 <SelectItem key={opLine.id} value={opLine.id}>
                     {`Work Order ${index + 1}`}
@@ -332,3 +332,4 @@ export function StoryDoctorClient() {
     
 
     
+
