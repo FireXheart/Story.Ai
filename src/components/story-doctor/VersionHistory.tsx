@@ -118,13 +118,21 @@ export function VersionHistory({
         const originalIndex = versions.findIndex(v => v.id === version.id);
         
         let cardLabel = '';
+        const totalVersions = versions.length;
+
         if (side === 'right') {
           // For the right stack, number based on the total count, in ascending order.
-          const totalVersions = versions.length;
-          cardLabel = `Operation line ${totalVersions - originalIndex}`;
+          cardLabel = `Operation line ${originalIndex + 1}`;
         } else {
-          // For the left stack (or any other), use the existing logic.
-          cardLabel = `Version ${versions.length - originalIndex}`;
+          // For the left stack (wip versions)
+          const versionNumber = totalVersions - originalIndex;
+          if (versionNumber === 1) {
+            cardLabel = 'Original';
+          } else if (originalIndex === 0) {
+            cardLabel = 'Latest';
+          } else {
+            cardLabel = `Version ${versionNumber}`;
+          }
         }
 
 
@@ -148,3 +156,4 @@ export function VersionHistory({
     </div>
   );
 }
+
