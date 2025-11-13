@@ -293,9 +293,9 @@ export function StoryDoctorClient() {
     });
   };
   
-  const isEditingOldVersion = currentVersionId !== null && (currentOperationLine ? workOrderHistory : wipWorkOrderHistory).length > 0 && (currentOperationLine ? workOrderHistory : wipWorkOrderHistory)[0].id !== currentVersionId;
-
-  const originalVersionForEdit = (currentOperationLine ? workOrderHistory : wipWorkOrderHistory).find(v => v.id === currentVersionId);
+  const activeHistoryContext = currentOperationLine ? workOrderHistory : wipWorkOrderHistory;
+  const isEditingOldVersion = currentVersionId !== null && activeHistoryContext.length > 0 && activeHistoryContext[0].id !== currentVersionId;
+  const originalVersionForEdit = activeHistoryContext.find(v => v.id === currentVersionId);
 
   useEffect(() => {
     if (isEditingOldVersion && originalVersionForEdit) {
@@ -335,7 +335,7 @@ export function StoryDoctorClient() {
       <div className="flex items-center space-x-4">
         <Button variant="link" className="text-muted-foreground hover:text-primary">Edit</Button>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
-        <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleSuggestAlternate}>Suggest Alt.</Button>
+        <Button variant="link" className="text-muted-foreground hover.text-primary" onClick={handleSuggestAlternate}>Suggest Alt.</Button>
         {showVersionHistoryButton && (
             <VersionHistorySheet 
                 isOpen={isHistorySheetOpen}
@@ -437,4 +437,6 @@ export function StoryDoctorClient() {
   );
 }
  
+    
+
     
