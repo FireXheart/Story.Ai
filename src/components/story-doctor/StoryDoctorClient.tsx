@@ -18,7 +18,6 @@ import { VersionHistory } from "./VersionHistory";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { VersionHistorySheet } from "./VersionHistorySheet";
 import { suggestCauseCorrection } from "@/app/actions";
-import { OperationLineHistory } from "./OperationLineHistory";
 
 const initialStoryState: Omit<Version, "id"> = {
   complaint: "",
@@ -322,15 +321,14 @@ export function StoryDoctorClient() {
       </div>
       
       <div className="w-full flex justify-center items-start relative mt-4">
-          <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(calc(2rem - 24px))' }}>
+        <div className="absolute right-1/2 -translate-x-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(50% + 18rem)) translateY(calc(2rem - 24px))' }}>
               {workOrderHistory.length > 1 && (
                   <>
                       <VersionHistory 
-                          versions={workOrderHistory}
+                          versions={[...workOrderHistory].reverse()}
                           onSelectVersion={handleSelectVersion}
                           currentVersionId={currentVersionId}
-                          side="left"
-                          label="W.O."
+                          side="right"
                       />
                   </>
               )}
@@ -384,3 +382,5 @@ export function StoryDoctorClient() {
     </div>
   );
 }
+
+    
