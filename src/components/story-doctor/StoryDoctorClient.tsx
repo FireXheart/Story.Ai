@@ -94,15 +94,33 @@ export function StoryDoctorClient() {
   const handleUpdateVersion = () => {
     if (!currentStory || !('id' in currentStory)) return;
 
-    const historyToUpdate = currentOperationLine ? workOrderHistory : wipWorkOrderHistory;
-    const setHistory = currentOperationLine ? setWorkOrderHistory : setWipWorkOrderHistory;
-
-    setHistory(prevHistory => 
-      prevHistory.map(version => 
-        version.id === (currentStory as Version).id ? (currentStory as Version) : version
-      )
-    );
-
+    const currentVersion = currentStory as Version;
+  
+    // Determine which history to update
+    if (currentOperationLine) {
+      // We are editing a version from a past operation line
+      setWorkOrderHistory(prevHistory => 
+        prevHistory.map(version => 
+          version.id === currentVersion.id ? currentVersion : version
+        )
+      );
+      // Also update the history within the operationLines state
+      setOperationLines(prevOpLines => prevOpLines.map(opLine => {
+        if (opLine.id === currentOperationLine.id) {
+          const updatedHistory = opLine.history.map(v => v.id === currentVersion.id ? currentVersion : v);
+          return { ...opLine, history: updatedHistory };
+        }
+        return opLine;
+      }));
+    } else {
+      // We are editing a version from the WIP history (left stack)
+      setWipWorkOrderHistory(prevHistory => 
+        prevHistory.map(version => 
+          version.id === currentVersion.id ? currentVersion : version
+        )
+      );
+    }
+  
     toast({
       title: "Version Updated",
       description: "Your changes have been saved to this version.",
@@ -296,37 +314,37 @@ export function StoryDoctorClient() {
   const activeHistoryContext = currentOperationLine ? workOrderHistory : wipWorkOrderHistory;
 
   useEffect(() => {
-      if (!currentVersionId) {
-          setShowUpdateButton(false);
-          return;
-      }
-  
-      // Find the original state of the version being viewed
-      const originalVersion = activeHistoryContext.find(v => v.id === currentVersionId);
-  
-      if (!originalVersion) {
-          setShowUpdateButton(false);
-          return;
-      }
-  
-      // Check if it's the latest version in the WIP history
-      const isLatestWip = !currentOperationLine && wipWorkOrderHistory.length > 0 && wipWorkOrderHistory[0].id === currentVersionId;
-      
-      if (isLatestWip) {
+    if (!currentVersionId) {
+      setShowUpdateButton(false);
+      return;
+    }
+
+    const historyToSearch = currentOperationLine ? workOrderHistory : wipWorkOrderHistory;
+    
+    // Find the original state of the version being viewed from the correct history context
+    const originalVersionInState = historyToSearch.find(v => v.id === currentVersionId);
+
+    if (!originalVersionInState) {
+      setShowUpdateButton(false);
+      return;
+    }
+
+    // Don't show update button for the latest, unsubmitted version
+    if (!currentOperationLine && wipWorkOrderHistory.length > 0 && wipWorkOrderHistory[0].id === currentVersionId) {
         setShowUpdateButton(false);
         return;
-      }
+    }
+    
+    // Compare current editor state with the original state of that specific version
+    const hasCauseChanged = originalVersionInState.cause !== currentStory.cause;
+    const hasCorrectionChanged = originalVersionInState.correction !== currentStory.correction;
 
-      // Compare for changes
-      const hasCauseChanged = originalVersion.cause !== currentStory.cause;
-      const hasCorrectionChanged = originalVersion.correction !== currentStory.correction;
-  
-      if (hasCauseChanged || hasCorrectionChanged) {
-          setShowUpdateButton(true);
-      } else {
-          setShowUpdateButton(false);
-      }
-  }, [currentStory, currentVersionId, activeHistoryContext, wipWorkOrderHistory, currentOperationLine]);
+    if (hasCauseChanged || hasCorrectionChanged) {
+      setShowUpdateButton(true);
+    } else {
+      setShowUpdateButton(false);
+    }
+}, [currentStory, currentVersionId, workOrderHistory, wipWorkOrderHistory, currentOperationLine]);
 
 
   const showVersionHistoryButton = workOrderHistory.length > 5;
@@ -460,6 +478,8 @@ export function StoryDoctorClient() {
   );
 }
  
+    
+
     
 
     
