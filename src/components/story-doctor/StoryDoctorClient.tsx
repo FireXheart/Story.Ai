@@ -275,52 +275,47 @@ export function StoryDoctorClient() {
     });
   };
   
+  const isPreviewingWip = !currentOperationLine && wipWorkOrderHistory.length > 0 && currentVersionId !== wipWorkOrderHistory[0].id;
+
   useEffect(() => {
-    // If there's no version ID, it's a new story, so no update button.
     if (!currentVersionId) {
       setShowUpdateButton(false);
       return;
     }
   
-    // Determine which history stack to search for the original version.
-    const historyToSearch = currentOperationLine ? workOrderHistory : wipWorkOrderHistory;
-    
-    const originalVersionInState = historyToSearch.find(v => v.id === currentVersionId);
-  
-    // If we can't find the original version, something is wrong. Hide the button.
-    if (!originalVersionInState) {
-      setShowUpdateButton(false);
-      return;
-    }
-  
-    // The "Update" button is for modifying an *existing* version. 
-    // The latest version in the WIP stack is not considered "existing" yet for updates,
-    // it's the one you submit to create a *new* version.
-    // Therefore, if the current story is the head of the WIP list, we should not show the update button.
-    if (!currentOperationLine && wipWorkOrderHistory.length > 0 && wipWorkOrderHistory[0].id === currentVersionId) {
-      setShowUpdateButton(false);
-      return;
+    // We are viewing a historical version from the right stack (Operation Line)
+    if (currentOperationLine) {
+       const originalVersionInState = workOrderHistory.find(v => v.id === currentVersionId);
+       if (originalVersionInState) {
+         const hasChanged = originalVersionInState.cause !== currentStory.cause || originalVersionInState.correction !== currentStory.correction || originalVersionInState.complaint !== currentStory.complaint;
+         setShowUpdateButton(hasChanged);
+       } else {
+         setShowUpdateButton(false);
+       }
+       return;
     }
     
-    // Check if only cause or correction has changed.
-    const hasCauseChanged = originalVersionInState.cause !== currentStory.cause;
-    const hasCorrectionChanged = originalVersionInState.correction !== currentStory.correction;
-    const hasComplaintChanged = originalVersionInState.complaint !== currentStory.complaint;
-  
-    // Show the update button only if cause or correction has changed, but complaint has NOT.
-    if ((hasCauseChanged || hasCorrectionChanged) && !hasComplaintChanged) {
-      setShowUpdateButton(true);
+    // We are viewing the WIP history on the left stack
+    const isViewingWipHistory = wipWorkOrderHistory.length > 0 && currentVersionId !== wipWorkOrderHistory[0].id;
+    
+    if (isViewingWipHistory) {
+      const originalVersionInState = wipWorkOrderHistory.find(v => v.id === currentVersionId);
+      if (originalVersionInState) {
+        const hasChanged = originalVersionInState.cause !== currentStory.cause || originalVersionInState.correction !== currentStory.correction || originalVersionInState.complaint !== currentStory.complaint;
+        setShowUpdateButton(hasChanged);
+      } else {
+        setShowUpdateButton(false);
+      }
     } else {
+      // We are on the latest, unsubmitted version. Never show update button.
       setShowUpdateButton(false);
     }
+  
   }, [currentStory, currentVersionId, workOrderHistory, wipWorkOrderHistory, currentOperationLine]);
-
 
   const activeHistoryForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [];
   const showOpLineHistoryButton = activeHistoryForDisplay.length > 5;
   const showWipHistoryButton = wipWorkOrderHistory.length > 5;
-  
-  const isPreviewingWip = !currentOperationLine && currentVersionId !== (wipWorkOrderHistory[0]?.id || null);
 
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -403,7 +398,7 @@ export function StoryDoctorClient() {
                       setStory={setCurrentStory}
                       onSubmit={handleCreateNewVersion}
                       onUpdate={handleUpdateVersion}
-                      showUpdateButton={showUpdateButton || isPreviewingWip}
+                      showUpdateButton={showUpdateButton}
                   />
               </div>
           </div>
@@ -412,6 +407,8 @@ export function StoryDoctorClient() {
   );
 }
  
+    
+
     
 
     
