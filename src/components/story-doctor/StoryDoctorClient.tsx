@@ -311,47 +311,44 @@ export function StoryDoctorClient() {
     });
   };
   
-  const activeHistoryContext = currentOperationLine ? workOrderHistory : wipWorkOrderHistory;
-
   useEffect(() => {
     if (!currentVersionId) {
       setShowUpdateButton(false);
       return;
     }
-
+  
     const historyToSearch = currentOperationLine ? workOrderHistory : wipWorkOrderHistory;
     
-    // Find the original state of the version being viewed from the correct history context
     const originalVersionInState = historyToSearch.find(v => v.id === currentVersionId);
-
+  
     if (!originalVersionInState) {
       setShowUpdateButton(false);
       return;
     }
-
-    // Don't show update button for the latest, unsubmitted version
+  
+    // Don't show update button for the latest, unsubmitted version in the WIP history
     if (!currentOperationLine && wipWorkOrderHistory.length > 0 && wipWorkOrderHistory[0].id === currentVersionId) {
-        setShowUpdateButton(false);
-        return;
+      setShowUpdateButton(false);
+      return;
     }
     
-    // Compare current editor state with the original state of that specific version
     const hasCauseChanged = originalVersionInState.cause !== currentStory.cause;
     const hasCorrectionChanged = originalVersionInState.correction !== currentStory.correction;
-
+  
     if (hasCauseChanged || hasCorrectionChanged) {
       setShowUpdateButton(true);
     } else {
       setShowUpdateButton(false);
     }
-}, [currentStory, currentVersionId, workOrderHistory, wipWorkOrderHistory, currentOperationLine]);
+  }, [currentStory, currentVersionId, workOrderHistory, wipWorkOrderHistory, currentOperationLine]);
 
 
-  const showVersionHistoryButton = workOrderHistory.length > 5;
-  const historyForDisplay = currentOperationLine ? [...currentOperationLine.history].reverse() : [];
+  const showVersionHistoryButton = currentOperationLine ? workOrderHistory.length > 5 : wipWorkOrderHistory.length > 5;
+  
+  const historyForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [...wipWorkOrderHistory].reverse();
   
   const activeHistory = navigationMode === 'version' 
-    ? (currentOperationLine ? historyForDisplay : wipWorkOrderHistory)
+    ? (currentOperationLine ? [...currentOperationLine.history].reverse() : [...wipWorkOrderHistory].reverse())
     : operationLines.map(op => op.finalVersion);
 
   return (
@@ -403,7 +400,7 @@ export function StoryDoctorClient() {
             </div>
           )}
           <div className="absolute right-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(50% + 18rem)) translateY(calc(2rem - 24px))' }}>
-              {historyForDisplay.length > 1 && (
+              {currentOperationLine && historyForDisplay.length > 1 && (
                   <>
                       <VersionHistory 
                           versions={historyForDisplay}
@@ -427,7 +424,7 @@ export function StoryDoctorClient() {
                   />
               </div>
 
-              {currentOperationLine && (
+              {(currentOperationLine || (wipWorkOrderHistory.length > 0 && navigationMode === 'version')) && (
                 <div className="mt-4 flex items-center space-x-2 w-full max-w-xs">
                   <div className="flex-shrink-0">
                     {activeHistory.length > 1 && (
