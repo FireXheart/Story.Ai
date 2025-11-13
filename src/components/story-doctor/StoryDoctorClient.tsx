@@ -234,7 +234,7 @@ export function StoryDoctorClient() {
     setOperationLines(prev => [...newOperationLines, ...prev]);
     setWipWorkOrderHistory([]);
     setCurrentOperationLine(null);
-setCurrentStory(initialStoryState);
+    setCurrentStory(initialStoryState);
 
     toast({
         title: "Import Successful",
@@ -246,7 +246,7 @@ setCurrentStory(initialStoryState);
   const activeHistoryForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [];
   const showOpLineHistoryButton = activeHistoryForDisplay.length > 5;
   const showWipHistoryButton = wipWorkOrderHistory.length > 5;
-  const showBlankWipHistory = !currentOperationLine && wipWorkOrderHistory.length === 0;
+  const showBlankState = !currentOperationLine;
 
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -297,18 +297,28 @@ setCurrentStory(initialStoryState);
       </div>
       
       <div className="w-full flex justify-center items-start relative mt-4">
-          {(wipWorkOrderHistory.length > 0 || showBlankWipHistory) && (
+          {(wipWorkOrderHistory.length > 0 || showBlankState) && (
             <div className="absolute left-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(calc(2rem - 24px))' }}>
                 <VersionHistory 
                     versions={wipWorkOrderHistory.length > 0 ? wipWorkOrderHistory : blankHistory}
                     onSelectVersion={handleSelectVersion}
                     currentVersionId={currentVersionId}
                     side="left"
-                    isBlank={showBlankWipHistory}
+                    isBlank={showBlankState && wipWorkOrderHistory.length === 0}
                 />
             </div>
           )}
           <div className="absolute right-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(50% + 18rem)) translateY(calc(2rem - 24px))' }}>
+              {showBlankState && (
+                  <VersionHistory 
+                      versions={blankHistory}
+                      onSelectVersion={() => {}}
+                      currentVersionId={null}
+                      side="right"
+                      label="Operation Line"
+                      isBlank={true}
+                  />
+              )}
               {currentOperationLine && activeHistoryForDisplay.length > 0 && (
                   <>
                       <VersionHistory 
@@ -342,4 +352,5 @@ setCurrentStory(initialStoryState);
     
 
     
+
 

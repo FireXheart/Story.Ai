@@ -62,15 +62,23 @@ export function VersionHistory({
   };
 
   if (isBlank) {
+      const rotationY = side === 'left' ? 45 : -45;
       return (
         <div style={containerStyle}>
             {versions.map((version, index) => {
                 const reversedIndex = versions.length - 1 - index;
                 const isSelected = reversedIndex === 0;
                 const scale = 1 - (reversedIndex * 0.05);
-                const xOffset = -(reversedIndex * 20);
-                const rotationY = 45;
+                let xOffset = (reversedIndex * 20);
+                if (side === 'left') {
+                    xOffset = -xOffset;
+                }
                 const transform = `translateX(${xOffset}px) scale(${scale}) rotateY(${rotationY}deg)`;
+
+                let cardLabel = "";
+                if (isSelected) {
+                    cardLabel = side === 'left' ? "Latest" : "Operation Line";
+                }
 
                 return (
                     <div
@@ -82,9 +90,9 @@ export function VersionHistory({
                         }}
                     >
                         <VersionCard
-                            label={isSelected ? "Latest" : ""}
+                            label={cardLabel}
                             isVisible={true}
-                            side="left"
+                            side={side}
                             isSelected={isSelected}
                             isBlankCard={true}
                         />
