@@ -31,7 +31,8 @@ function VersionCard({
              <div className="absolute inset-0 bg-card"></div>
              <span className={cn(
                 "absolute text-muted-foreground text-lg transition-transform duration-300 w-full text-center",
-                "transform -rotate-90"
+                "transform",
+                side === 'left' ? "-rotate-90" : "rotate-90"
              )}>
                 {label}
             </span>
@@ -122,7 +123,7 @@ export function VersionHistory({
 
         if (side === 'right') {
           // For the right stack, number based on the total count, in ascending order.
-          cardLabel = `Operation line ${totalVersions - originalIndex}`;
+          cardLabel = `Operation line ${originalIndex + 1}`;
         } else {
           // For the left stack (wip versions)
           const versionNumber = totalVersions - originalIndex;
