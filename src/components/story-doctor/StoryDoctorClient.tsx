@@ -182,8 +182,9 @@ export function StoryDoctorClient() {
   const handleWorkOrderSelect = (value: string) => {
     if (value === "current") {
       setCurrentOperationLine(null);
-      setCurrentStory(wipWorkOrderHistory[0] || initialStoryState);
+      setCurrentStory(initialStoryState);
       setWorkOrderHistory([]);
+      setWipWorkOrderHistory([]);
     } else {
       const selectedOpLine = operationLines.find(op => op.id === value);
       if (selectedOpLine) {
@@ -352,6 +353,7 @@ export function StoryDoctorClient() {
     
 
     
+
 
 
 
