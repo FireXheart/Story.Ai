@@ -18,6 +18,7 @@ import { VersionHistory } from "./VersionHistory";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { VersionHistorySheet } from "./VersionHistorySheet";
 import { suggestCauseCorrection } from "@/app/actions";
+import { OperationLineHistory } from "./OperationLineHistory";
 
 const initialStoryState: Omit<Version, "id"> = {
   complaint: "",
@@ -293,9 +294,9 @@ export function StoryDoctorClient() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="current">Current Work Order</SelectItem>
-            {operationLines.map((opLine, index) => (
+            {[...operationLines].reverse().map((opLine, index) => (
                 <SelectItem key={opLine.id} value={opLine.id}>
-                    {`Work Order ${operationLines.length - index}`}
+                    {`Work Order ${index + 1}`}
                 </SelectItem>
             ))}
           </SelectContent>
@@ -322,15 +323,30 @@ export function StoryDoctorClient() {
       
       <div className="w-full flex justify-center items-start relative mt-4">
           <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(calc(2rem - 24px))' }}>
-                {workOrderHistory.length > 1 && (
-                    <VersionHistory 
-                        versions={workOrderHistory}
-                        onSelectVersion={handleSelectVersion}
-                        currentVersionId={currentVersionId}
-                        side="left"
-                        label="W.O."
-                    />
-                )}
+              {workOrderHistory.length > 1 && (
+                  <>
+                      <div className="text-sm font-medium text-muted-foreground mb-2">
+                          Operation Line Version Stack
+                      </div>
+                      <VersionHistory 
+                          versions={workOrderHistory}
+                          onSelectVersion={handleSelectVersion}
+                          currentVersionId={currentVersionId}
+                          side="left"
+                          label="W.O."
+                      />
+                  </>
+              )}
+          </div>
+          <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(50% + 18rem)) translateY(calc(2rem - 24px))' }}>
+                <div className="text-sm font-medium text-muted-foreground mb-2">
+                    Operation line stack
+                </div>
+                <OperationLineHistory
+                    versions={operationLines}
+                    onSelectVersion={handleSelectOperationLine}
+                    currentVersionId={currentOperationLine?.id ?? null}
+                />
             </div>
 
           <div className="z-10 relative flex flex-col items-center">
