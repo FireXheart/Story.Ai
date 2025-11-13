@@ -85,7 +85,7 @@ export function StoryDoctorClient() {
             ...story,
         };
         setWipWorkOrderHistory([newWorkOrder]);
-        setCurrentStory(newWorkOrder);
+        setCurrentStory(story);
     } else {
         // Complaint is the same or it's the first version, so just add a new version.
         const newVersion: Version = {
@@ -93,7 +93,7 @@ export function StoryDoctorClient() {
             ...story,
         };
         setWipWorkOrderHistory([newVersion, ...wipWorkOrderHistory]);
-        setCurrentStory(newVersion);
+        setCurrentStory(story);
     }
   };
 
@@ -356,6 +356,7 @@ export function StoryDoctorClient() {
     
 
     
+
 
 
 
