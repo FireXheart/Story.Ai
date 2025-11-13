@@ -215,11 +215,13 @@ export function StoryDoctorClient() {
 
     const currentIdx = currentOperationLine ? operationLines.findIndex(op => op.id === currentOperationLine.id) : -1;
     let nextIdx;
-    
+
     if (direction === 'prev') {
-      nextIdx = currentIdx <= 0 ? operationLines.length - 1 : currentIdx - 1;
+        // If nothing is selected or the first is selected, go to the last. Otherwise go to previous.
+        nextIdx = currentIdx <= 0 ? operationLines.length - 1 : currentIdx - 1;
     } else { // 'next'
-      nextIdx = currentIdx >= operationLines.length - 1 ? 0 : currentIdx + 1;
+        // If nothing is selected or the last is selected, go to the first. Otherwise go to next.
+        nextIdx = currentIdx === -1 ? 0 : (currentIdx + 1) % operationLines.length;
     }
     
     handleSelectOperationLine(operationLines[nextIdx]);
@@ -413,6 +415,8 @@ export function StoryDoctorClient() {
   );
 }
  
+    
+
     
 
     
