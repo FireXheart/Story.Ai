@@ -120,7 +120,7 @@ export function VersionHistory({
         if (side === 'left') {
             cardLabel = `Operation line ${originalIndex + 1}`;
         } else {
-            cardLabel = `${label} ${versions.length - originalIndex}`;
+            cardLabel = `Operation line ${originalIndex + 1}`;
         }
 
 
