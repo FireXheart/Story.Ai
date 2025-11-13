@@ -110,18 +110,15 @@ export function VersionHistory({
       className="relative flex items-center justify-center"
       style={containerStyle}
     >
-      {visibleVersions.map((version, index) => {
-        const { transform, zIndex } = getTransform(index);
+      {[...visibleVersions].reverse().map((version, index) => {
+        const reversedIndex = visibleVersions.length - 1 - index;
+        const { transform, zIndex } = getTransform(reversedIndex);
         const isSelected = version.id === currentVersionId;
 
         const originalIndex = versions.findIndex(v => v.id === version.id);
         
         let cardLabel = '';
-        if (side === 'left') {
-            cardLabel = `Operation line ${originalIndex + 1}`;
-        } else {
-            cardLabel = `Operation line ${originalIndex + 1}`;
-        }
+        cardLabel = `Operation line ${originalIndex + 1}`;
 
 
         return (
