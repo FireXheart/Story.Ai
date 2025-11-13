@@ -30,7 +30,7 @@ function VersionCard({
             "w-80 h-96 bg-card border rounded-lg shadow-md flex items-center justify-center relative overflow-hidden transition-all duration-300",
             !isVisible && "opacity-0",
             isSelected && !isBlankCard && "ring-2 ring-primary ring-offset-2 ring-offset-background",
-            isBlankCard && isSelected && "border-primary"
+            isBlankCard && isSelected && side === 'right' && "border-primary"
         )}>
              <div className="absolute inset-0 bg-card"></div>
              <span className={cn(
@@ -76,9 +76,6 @@ export function VersionHistory({
                 const transform = `translateX(${xOffset}px) scale(${scale}) rotateY(${rotationY}deg)`;
 
                 let cardLabel = "";
-                if (isSelected && side === 'right') {
-                    cardLabel = "Operation Line";
-                }
 
                 return (
                     <div
