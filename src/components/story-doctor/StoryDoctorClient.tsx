@@ -276,32 +276,39 @@ export function StoryDoctorClient() {
   };
   
   useEffect(() => {
+    // Default to not showing the update button
+    setShowUpdateButton(false);
+  
+    // Can't update if there's no version selected
     if (!currentVersionId) {
-      setShowUpdateButton(false);
       return;
     }
   
-    const historyList = currentOperationLine ? workOrderHistory : wipWorkOrderHistory;
-    const originalVersionInState = historyList.find(v => v.id === currentVersionId);
-  
-    if (!originalVersionInState) {
-      setShowUpdateButton(false);
+    // Do not show update button for approved operation lines
+    if (currentOperationLine) {
       return;
     }
   
-    const isViewingHistoricalWip = !currentOperationLine && wipWorkOrderHistory.length > 0 && currentVersionId !== wipWorkOrderHistory[0].id;
-    const isViewingOperationLine = !!currentOperationLine;
+    // Check if we are editing a historical version from the WIP stack (left side)
+    const isEditingWipHistory = wipWorkOrderHistory.length > 1 && currentVersionId !== wipWorkOrderHistory[0].id;
   
-    if (isViewingHistoricalWip || isViewingOperationLine) {
-        const hasChanged = 
-            originalVersionInState.cause !== currentStory.cause || 
-            originalVersionInState.correction !== currentStory.correction || 
-            originalVersionInState.complaint !== currentStory.complaint;
-        setShowUpdateButton(hasChanged);
-    } else {
-        setShowUpdateButton(false);
+    if (isEditingWipHistory) {
+      // Find the original state of the version being edited
+      const originalVersion = wipWorkOrderHistory.find(v => v.id === currentVersionId);
+  
+      if (originalVersion) {
+        // Check if any field has changed compared to its original state
+        const hasChanged =
+          originalVersion.complaint !== currentStory.complaint ||
+          originalVersion.cause !== currentStory.cause ||
+          originalVersion.correction !== currentStory.correction;
+        
+        if (hasChanged) {
+          setShowUpdateButton(true);
+        }
+      }
     }
-  }, [currentStory, currentVersionId, workOrderHistory, wipWorkOrderHistory, currentOperationLine]);
+  }, [currentStory, currentVersionId, wipWorkOrderHistory, currentOperationLine]);
 
   const activeHistoryForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [];
   const showOpLineHistoryButton = activeHistoryForDisplay.length > 5;
@@ -397,3 +404,6 @@ export function StoryDoctorClient() {
   );
 }
 
+
+
+    
