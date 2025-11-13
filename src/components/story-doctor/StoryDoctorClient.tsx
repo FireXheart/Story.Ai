@@ -249,9 +249,6 @@ export function StoryDoctorClient() {
   const showWipHistoryButton = wipWorkOrderHistory.length > 5;
   const showBlankState = !currentOperationLine;
   
-  const isUpdating = 'id' in currentStory && wipWorkOrderHistory.some(v => v.id === currentStory.id);
-
-
   return (
     <div className="flex flex-col items-center min-h-screen">
       <Header onImport={handleImport} />
@@ -343,7 +340,6 @@ export function StoryDoctorClient() {
                       story={currentStory}
                       setStory={setCurrentStory}
                       onSubmit={handleCreateNewVersion}
-                      isUpdating={isUpdating}
                   />
               </div>
           </div>
@@ -365,3 +361,6 @@ export function StoryDoctorClient() {
 
 
 
+
+
+    

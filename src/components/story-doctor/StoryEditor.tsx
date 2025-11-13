@@ -17,7 +17,6 @@ interface StoryEditorProps {
   story: Omit<Version, "id">;
   setStory: (story: Omit<Version, "id">) => void;
   onSubmit: (story: Omit<Version, "id">) => void;
-  isUpdating?: boolean;
 }
 
 const useAutoResizeTextarea = (value: string) => {
@@ -36,7 +35,6 @@ export function StoryEditor({
   story,
   setStory,
   onSubmit,
-  isUpdating = false,
 }: StoryEditorProps) {
   const { toast } = useToast();
   const [complaintText, setComplaintText] = useState(story.complaint);
@@ -160,10 +158,12 @@ export function StoryEditor({
         </div>
       </CardContent>
       <CardFooter className="flex justify-center p-0 pt-4 space-x-2">
-        <Button onClick={handleSubmit}>{isUpdating ? 'Update' : 'Submit'}</Button>
+        <Button onClick={handleSubmit}>Submit</Button>
       </CardFooter>
     </Card>
   );
 }
+
+    
 
     
