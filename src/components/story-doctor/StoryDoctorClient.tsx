@@ -295,7 +295,7 @@ export function StoryDoctorClient() {
   }, [currentStory, isEditingOldVersion, originalVersionForEdit]);
 
   const showVersionHistoryButton = workOrderHistory.length > 5;
-  const historyForDisplay = currentOperationLine ? currentOperationLine.history : [];
+  const historyForDisplay = currentOperationLine ? [...currentOperationLine.history].reverse() : [];
 
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -349,7 +349,7 @@ export function StoryDoctorClient() {
               {historyForDisplay.length > 1 && (
                   <>
                       <VersionHistory 
-                          versions={[...historyForDisplay].reverse()}
+                          versions={historyForDisplay}
                           onSelectVersion={handleSelectVersion}
                           currentVersionId={currentVersionId}
                           side="right"
