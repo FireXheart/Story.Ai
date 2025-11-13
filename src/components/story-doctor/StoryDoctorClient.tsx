@@ -93,7 +93,7 @@ export function StoryDoctorClient() {
             ...story,
         };
         setWipWorkOrderHistory([newVersion, ...wipWorkOrderHistory]);
-        setCurrentStory(story);
+        // Do not change the current story, so the user stays on the editor
     }
   };
 
@@ -248,7 +248,8 @@ export function StoryDoctorClient() {
   const showOpLineHistoryButton = activeHistoryForDisplay.length > 5;
   const showWipHistoryButton = wipWorkOrderHistory.length > 5;
   const showBlankState = !currentOperationLine;
-  const isUpdating = wipWorkOrderHistory.length > 0;
+  
+  const isUpdating = 'id' in currentStory && wipWorkOrderHistory.some(v => v.id === currentStory.id);
 
 
   return (
@@ -356,6 +357,7 @@ export function StoryDoctorClient() {
     
 
     
+
 
 
 
