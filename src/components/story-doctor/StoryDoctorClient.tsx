@@ -376,18 +376,6 @@ export function StoryDoctorClient() {
                   </div>
               </div>
           </div>
-          <div className="absolute right-1/2 -translate-x-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(50% + 18rem)) translateY(calc(2rem - 24px))' }}>
-                <VersionHistory
-                    versions={operationLines.map(op => op.finalVersion)}
-                    onSelectVersion={(version) => {
-                        const opLine = operationLines.find(op => op.finalVersion.id === version.id);
-                        if (opLine) handleSelectOperationLine(opLine);
-                    }}
-                    currentVersionId={currentOperationLine?.finalVersion.id || null}
-                    side="right"
-                    label="Approved"
-                />
-            </div>
         </div>
     </div>
   );
