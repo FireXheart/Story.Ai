@@ -159,6 +159,8 @@ export function StoryDoctorClient() {
 
   const handleSelectVersion = (version: Version) => {
     setCurrentStory(version);
+    // We explicitly set showUpdateButton to false when a version is selected.
+    // The useEffect will then determine if it should be shown based on edits.
     setShowUpdateButton(false);
     setIsHistorySheetOpen(false);
     setIsWipHistorySheetOpen(false);
@@ -278,34 +280,31 @@ export function StoryDoctorClient() {
   useEffect(() => {
     setShowUpdateButton(false);
   
-    if (!currentVersionId) {
+    // We only want to show the update button if we're editing an old version from the WIP history.
+    // currentOperationLine being non-null means we're looking at a completed operation line.
+    if (currentOperationLine || !currentVersionId || wipWorkOrderHistory.length === 0) {
       return;
     }
   
-    // Condition 1: Must be editing from the WIP history (left stack), not a completed operation line.
-    const isEditingWip = !currentOperationLine && wipWorkOrderHistory.length > 0;
-    if (!isEditingWip) {
+    // The latest version is always at index 0. If the current story is the latest one, we should show "Submit", not "Update".
+    const isEditingLatestWipVersion = currentVersionId === wipWorkOrderHistory[0].id;
+    if (isEditingLatestWipVersion) {
       return;
     }
   
-    // Condition 2: The current story must not be the latest version in the WIP history.
-    const isEditingOldWipVersion = currentVersionId !== wipWorkOrderHistory[0].id;
-    if (!isEditingOldWipVersion) {
-      return;
-    }
-  
-    // Find the original state of the old version being edited.
+    // At this point, we know we are editing an old version from the WIP history.
+    // Now, find the original state of that version to compare against.
     const originalVersion = wipWorkOrderHistory.find(v => v.id === currentVersionId);
     if (!originalVersion) {
       return;
     }
   
-    // Condition 3: The 'cause' or 'correction' text must have changed.
-    const hasCauseOrCorrectionChanged =
+    // Finally, check if the cause or correction text has actually changed.
+    const hasTextChanged =
       originalVersion.cause !== currentStory.cause ||
       originalVersion.correction !== currentStory.correction;
   
-    if (hasCauseOrCorrectionChanged) {
+    if (hasTextChanged) {
       setShowUpdateButton(true);
     }
   }, [currentStory, currentVersionId, wipWorkOrderHistory, currentOperationLine]);
@@ -405,5 +404,7 @@ export function StoryDoctorClient() {
 }
 
 
+
+    
 
     
