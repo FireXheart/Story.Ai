@@ -41,7 +41,6 @@ export function StoryDoctorClient() {
   const [currentOperationLine, setCurrentOperationLine] = useState<OperationLine | null>(null);
   const [showUpdateButton, setShowUpdateButton] = useState(false);
   const [isHistorySheetOpen, setIsHistorySheetOpen] = useState(false);
-  const [navigationMode, setNavigationMode] = useState<'version' | 'operations-line'>('operations-line');
   
   const handleCreateNewVersion = (story: Omit<Version, "id">) => {
     if (typeof window === 'undefined') return;
@@ -211,41 +210,19 @@ export function StoryDoctorClient() {
 
   const currentVersionId = 'id' in currentStory ? currentStory.id : null;
 
-  const navigate = (direction: 'next' | 'prev') => {
-    if (navigationMode === 'operations-line') {
-      if (operationLines.length < 2) return;
-      const currentIdx = currentOperationLine ? operationLines.findIndex(op => op.id === currentOperationLine.id) : -1;
-      let nextIdx;
-      if (direction === 'prev') {
-        nextIdx = currentIdx > 0 ? currentIdx - 1 : operationLines.length - 1;
-      } else {
-        nextIdx = currentIdx < operationLines.length - 1 ? currentIdx + 1 : 0;
-      }
-      handleSelectOperationLine(operationLines[nextIdx]);
-    } else { // navigationMode === 'version'
-      const history = currentOperationLine ? currentOperationLine.history : wipWorkOrderHistory;
-      if (history.length < 2) return;
-  
-      const reversedHistory = [...history].reverse();
-      const currentIdx = reversedHistory.findIndex(v => v.id === currentVersionId);
+  const navigateOperationLines = (direction: 'next' | 'prev') => {
+    if (operationLines.length < 2) return;
+
+    const currentIdx = currentOperationLine ? operationLines.findIndex(op => op.id === currentOperationLine.id) : -1;
+    let nextIdx;
     
-      if (currentIdx === -1) {
-        setCurrentStory(reversedHistory[0]);
-        return;
-      }
-    
-      let nextIdx;
-      if (direction === 'prev') {
-        nextIdx = Math.max(0, currentIdx - 1);
-      } else {
-        nextIdx = Math.min(history.length - 1, currentIdx + 1);
-      }
-    
-      if (nextIdx !== currentIdx) {
-        setCurrentStory(reversedHistory[nextIdx]);
-        setShowUpdateButton(false);
-      }
+    if (direction === 'prev') {
+      nextIdx = currentIdx <= 0 ? operationLines.length - 1 : currentIdx - 1;
+    } else { // 'next'
+      nextIdx = currentIdx >= operationLines.length - 1 ? 0 : currentIdx + 1;
     }
+    
+    handleSelectOperationLine(operationLines[nextIdx]);
   };
   
   const handleWorkOrderSelect = (value: string) => {
@@ -346,10 +323,6 @@ export function StoryDoctorClient() {
   const activeHistoryForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [...wipWorkOrderHistory].reverse();
   const showVersionHistoryButton = activeHistoryForDisplay.length > 5;
   
-  const activeHistoryForNavigation = navigationMode === 'version' 
-    ? (currentOperationLine ? [...currentOperationLine.history].reverse() : [...wipWorkOrderHistory].reverse())
-    : operationLines;
-
   return (
     <div className="flex flex-col items-center min-h-screen">
       <Header onImport={handleImport} />
@@ -422,7 +395,18 @@ export function StoryDoctorClient() {
                       showUpdateButton={showUpdateButton}
                   />
               </div>
-
+              
+              {operationLines.length > 1 && (
+                  <div className="mt-4 flex items-center space-x-2">
+                      <Button variant="outline" size="icon" onClick={() => navigateOperationLines('prev')}>
+                          <ChevronLeft className="h-4 w-4" />
+                      </Button>
+                      <span className="text-xs text-muted-foreground">Operations</span>
+                      <Button variant="outline" size="icon" onClick={() => navigateOperationLines('next')}>
+                          <ChevronRight className="h-4 w-4" />
+                      </Button>
+                  </div>
+              )}
           </div>
         </div>
     </div>
