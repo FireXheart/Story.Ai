@@ -296,6 +296,8 @@ export function StoryDoctorClient() {
 
   const showVersionHistoryButton = workOrderHistory.length > 5;
   const historyForDisplay = currentOperationLine ? [...currentOperationLine.history].reverse() : [];
+  
+  const activeHistory = currentOperationLine ? historyForDisplay : wipWorkOrderHistory;
 
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -360,58 +362,55 @@ export function StoryDoctorClient() {
           
 
           <div className="z-10 relative flex flex-col items-center">
-              <div className="flex flex-row items-center">
-                  <div className="relative">
-                    <div className="flex items-center">
-                      <div className="w-16 h-10 flex-shrink-0">
-                        {(currentOperationLine ? historyForDisplay : wipWorkOrderHistory).length > 1 && (
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="rounded-full"
-                                onClick={() => navigateVersion('prev')}
-                            >
-                                <ChevronLeft className="h-6 w-6" />
-                            </Button>
-                        )}
-                      </div>
-                      
-                      <div className="relative z-10">
-                          <StoryEditor
-                              story={currentStory}
-                              setStory={setCurrentStory}
-                              onSubmit={handleCreateNewVersion}
-                              onUpdate={handleUpdateVersion}
-                              showUpdateButton={showUpdateButton}
-                          />
-                      </div>
-
-                      <div className="w-16 h-10 flex-shrink-0 flex justify-end">
-                        {(currentOperationLine ? historyForDisplay : wipWorkOrderHistory).length > 1 && (
-                            <Button 
-                                variant="ghost" 
-                                size="icon" 
-                                className="rounded-full"
-                                onClick={() => navigateVersion('next')}
-                            >
-                                <ChevronRight className="h-6 w-6" />
-                            </Button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+              <div className="relative z-10">
+                  <StoryEditor
+                      story={currentStory}
+                      setStory={setCurrentStory}
+                      onSubmit={handleCreateNewVersion}
+                      onUpdate={handleUpdateVersion}
+                      showUpdateButton={showUpdateButton}
+                  />
               </div>
+
               {currentOperationLine && (
-                <div className="mt-4 w-full max-w-xs">
-                  <Select defaultValue="operations-line">
-                      <SelectTrigger>
-                          <SelectValue placeholder="Select an option" />
-                      </SelectTrigger>
-                      <SelectContent>
-                          <SelectItem value="version">Version</SelectItem>
-                          <SelectItem value="operations-line">Operations line</SelectItem>
-                      </SelectContent>
-                  </Select>
+                <div className="mt-4 flex items-center space-x-2 w-full max-w-xs">
+                  <div className="flex-shrink-0">
+                    {activeHistory.length > 1 && (
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="rounded-full"
+                            onClick={() => navigateVersion('prev')}
+                        >
+                            <ChevronLeft className="h-6 w-6" />
+                        </Button>
+                    )}
+                  </div>
+                  
+                  <div className="flex-grow">
+                      <Select defaultValue="operations-line">
+                          <SelectTrigger>
+                              <SelectValue placeholder="Select an option" />
+                          </SelectTrigger>
+                          <SelectContent>
+                              <SelectItem value="version">Version</SelectItem>
+                              <SelectItem value="operations-line">Operations line</SelectItem>
+                          </SelectContent>
+                      </Select>
+                  </div>
+
+                  <div className="flex-shrink-0">
+                    {activeHistory.length > 1 && (
+                        <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="rounded-full"
+                            onClick={() => navigateVersion('next')}
+                        >
+                            <ChevronRight className="h-6 w-6" />
+                        </Button>
+                    )}
+                  </div>
                 </div>
               )}
           </div>
@@ -419,5 +418,4 @@ export function StoryDoctorClient() {
     </div>
   );
 }
-
-    
+ 
