@@ -1,3 +1,4 @@
+
 import * as React from "react";
 import type { Version } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -114,13 +115,12 @@ export function VersionHistory({
         const isSelected = version.id === currentVersionId;
 
         const originalIndex = versions.findIndex(v => v.id === version.id);
-        const originalTotal = versions.length;
-
+        
         let cardLabel = '';
         if (side === 'left') {
-            cardLabel = `Operation line ${originalTotal - originalIndex}`;
+            cardLabel = `Operation line ${originalIndex + 1}`;
         } else {
-            cardLabel = `${label} ${versions.length - versions.findIndex(v => v.id === version.id)}`;
+            cardLabel = `${label} ${versions.length - originalIndex}`;
         }
 
 
