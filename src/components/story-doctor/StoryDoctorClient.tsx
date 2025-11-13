@@ -403,7 +403,7 @@ export function StoryDoctorClient() {
               </div>
               {currentOperationLine && (
                 <div className="mt-4 w-full max-w-xs">
-                  <Select>
+                  <Select defaultValue="operations-line">
                       <SelectTrigger>
                           <SelectValue placeholder="Select an option" />
                       </SelectTrigger>
@@ -419,3 +419,5 @@ export function StoryDoctorClient() {
     </div>
   );
 }
+
+    
