@@ -67,7 +67,7 @@ export function VersionHistory({
         <div style={containerStyle}>
             {versions.map((version, index) => {
                 const reversedIndex = versions.length - 1 - index;
-                const isSelected = reversedIndex === 0;
+                const isSelected = false; // Never select in blank state
                 const scale = 1 - (reversedIndex * 0.05);
                 let xOffset = (reversedIndex * 20);
                 if (side === 'left') {
@@ -76,6 +76,9 @@ export function VersionHistory({
                 const transform = `translateX(${xOffset}px) scale(${scale}) rotateY(${rotationY}deg)`;
 
                 let cardLabel = "";
+                if (side === 'right' && reversedIndex === 0) {
+                  cardLabel = "Operation Line";
+                }
 
                 return (
                     <div
