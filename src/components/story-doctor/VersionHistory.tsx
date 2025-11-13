@@ -9,24 +9,28 @@ interface VersionHistoryProps {
   currentVersionId: string | null;
   side: 'left' | 'right';
   label?: string;
+  isBlank?: boolean;
 }
 
 function VersionCard({ 
   label, 
   isVisible, 
   side,
-  isSelected 
+  isSelected,
+  isBlankCard,
 }: { 
   label: string, 
   isVisible: boolean, 
   side: 'left' | 'right',
   isSelected: boolean,
+  isBlankCard?: boolean;
 }) {
     return (
         <div className={cn(
             "w-80 h-96 bg-card border rounded-lg shadow-md flex items-center justify-center relative overflow-hidden transition-all duration-300",
             !isVisible && "opacity-0",
-            isSelected && "ring-2 ring-primary ring-offset-2 ring-offset-background"
+            isSelected && !isBlankCard && "ring-2 ring-primary ring-offset-2 ring-offset-background",
+            isBlankCard && isSelected && "border-primary"
         )}>
              <div className="absolute inset-0 bg-card"></div>
              <span className={cn(
@@ -46,7 +50,8 @@ export function VersionHistory({
   onSelectVersion,
   currentVersionId,
   side,
-  label = "W.O."
+  label = "W.O.",
+  isBlank = false,
 }: VersionHistoryProps) {
 
   const containerStyle: React.CSSProperties = {
@@ -55,6 +60,40 @@ export function VersionHistory({
     position: 'relative',
     perspective: '1000px'
   };
+
+  if (isBlank) {
+      return (
+        <div style={containerStyle}>
+            {versions.map((version, index) => {
+                const reversedIndex = versions.length - 1 - index;
+                const isSelected = reversedIndex === 0;
+                const scale = 1 - (reversedIndex * 0.05);
+                const xOffset = -(reversedIndex * 20);
+                const rotationY = 45;
+                const transform = `translateX(${xOffset}px) scale(${scale}) rotateY(${rotationY}deg)`;
+
+                return (
+                    <div
+                        key={version.id}
+                        className="absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out flex items-center justify-center"
+                        style={{
+                            transform,
+                            zIndex: versions.length - reversedIndex,
+                        }}
+                    >
+                        <VersionCard
+                            label={isSelected ? "Latest" : ""}
+                            isVisible={true}
+                            side="left"
+                            isSelected={isSelected}
+                            isBlankCard={true}
+                        />
+                    </div>
+                );
+            }).reverse()}
+        </div>
+      );
+  }
 
   if (versions.length === 0) {
       return (

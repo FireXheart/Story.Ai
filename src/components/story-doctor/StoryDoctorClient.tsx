@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState } from "react";
@@ -30,6 +31,13 @@ type OperationLine = {
     finalVersion: Version;
     history: Version[];
 };
+
+const blankHistory: Version[] = Array.from({ length: 5 }, (_, i) => ({
+  id: `blank-${i}-${Math.random()}`,
+  complaint: '',
+  cause: '',
+  correction: '',
+}));
 
 export function StoryDoctorClient() {
   const { toast } = useToast();
@@ -226,7 +234,7 @@ export function StoryDoctorClient() {
     setOperationLines(prev => [...newOperationLines, ...prev]);
     setWipWorkOrderHistory([]);
     setCurrentOperationLine(null);
-    setCurrentStory(initialStoryState);
+setCurrentStory(initialStoryState);
 
     toast({
         title: "Import Successful",
@@ -238,6 +246,7 @@ export function StoryDoctorClient() {
   const activeHistoryForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [];
   const showOpLineHistoryButton = activeHistoryForDisplay.length > 5;
   const showWipHistoryButton = wipWorkOrderHistory.length > 5;
+  const showBlankWipHistory = !currentOperationLine && wipWorkOrderHistory.length === 0;
 
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -288,13 +297,14 @@ export function StoryDoctorClient() {
       </div>
       
       <div className="w-full flex justify-center items-start relative mt-4">
-          {wipWorkOrderHistory.length > 0 && (
+          {(wipWorkOrderHistory.length > 0 || showBlankWipHistory) && (
             <div className="absolute left-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(calc(2rem - 24px))' }}>
                 <VersionHistory 
-                    versions={wipWorkOrderHistory}
+                    versions={wipWorkOrderHistory.length > 0 ? wipWorkOrderHistory : blankHistory}
                     onSelectVersion={handleSelectVersion}
                     currentVersionId={currentVersionId}
                     side="left"
+                    isBlank={showBlankWipHistory}
                 />
             </div>
           )}
