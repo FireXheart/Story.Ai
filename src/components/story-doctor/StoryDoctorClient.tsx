@@ -275,40 +275,41 @@ export function StoryDoctorClient() {
     });
   };
   
-  const isPreviewingWip = !currentOperationLine && wipWorkOrderHistory.length > 0 && currentVersionId !== wipWorkOrderHistory[0].id;
-
   useEffect(() => {
+    // If there's no version ID, we're on a new, unsaved work order. Don't show update.
     if (!currentVersionId) {
       setShowUpdateButton(false);
       return;
     }
   
-    // We are viewing a historical version from the right stack (Operation Line)
-    if (currentOperationLine) {
-       const originalVersionInState = workOrderHistory.find(v => v.id === currentVersionId);
-       if (originalVersionInState) {
-         const hasChanged = originalVersionInState.cause !== currentStory.cause || originalVersionInState.correction !== currentStory.correction || originalVersionInState.complaint !== currentStory.complaint;
-         setShowUpdateButton(hasChanged);
-       } else {
-         setShowUpdateButton(false);
-       }
-       return;
-    }
+    // Determine which history list to check against
+    const historyList = currentOperationLine ? workOrderHistory : wipWorkOrderHistory;
     
-    // We are viewing the WIP history on the left stack
-    const isViewingWipHistory = wipWorkOrderHistory.length > 0 && currentVersionId !== wipWorkOrderHistory[0].id;
-    
-    if (isViewingWipHistory) {
-      const originalVersionInState = wipWorkOrderHistory.find(v => v.id === currentVersionId);
-      if (originalVersionInState) {
-        const hasChanged = originalVersionInState.cause !== currentStory.cause || originalVersionInState.correction !== currentStory.correction || originalVersionInState.complaint !== currentStory.complaint;
-        setShowUpdateButton(hasChanged);
-      } else {
-        setShowUpdateButton(false);
-      }
-    } else {
-      // We are on the latest, unsubmitted version. Never show update button.
+    // Find the original state of the currently viewed version in its history
+    const originalVersionInState = historyList.find(v => v.id === currentVersionId);
+  
+    // If we can't find it in history, something is wrong. Don't show update.
+    if (!originalVersionInState) {
       setShowUpdateButton(false);
+      return;
+    }
+
+    // Check if we are viewing a historical version (not the latest WIP)
+    const isViewingHistoricalWip = !currentOperationLine && wipWorkOrderHistory.length > 0 && currentVersionId !== wipWorkOrderHistory[0].id;
+    const isViewingOperationLine = !!currentOperationLine;
+
+    // Only show the update button if we are viewing a historical version
+    if (isViewingHistoricalWip || isViewingOperationLine) {
+        // Check if any field has changed from its original state
+        const hasChanged = 
+            originalVersionInState.cause !== currentStory.cause || 
+            originalVersionInState.correction !== currentStory.correction || 
+            originalVersionInState.complaint !== currentStory.complaint;
+        
+        setShowUpdateButton(hasChanged);
+    } else {
+        // This is the latest, active WIP version. Never show update button.
+        setShowUpdateButton(false);
     }
   
   }, [currentStory, currentVersionId, workOrderHistory, wipWorkOrderHistory, currentOperationLine]);
