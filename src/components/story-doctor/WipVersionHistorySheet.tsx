@@ -46,7 +46,7 @@ export function WipVersionHistorySheet({
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent side="left" className="w-[400px] sm:w-[540px]">
         <SheetHeader>
-          <SheetTitle>WIP History</SheetTitle>
+          <SheetTitle>Version History</SheetTitle>
         </SheetHeader>
         <ScrollArea className="h-[calc(100vh-80px)] pr-4 mt-4">
           <div className="space-y-4">
