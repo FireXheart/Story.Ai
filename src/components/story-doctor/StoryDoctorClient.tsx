@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { VersionHistory } from "./VersionHistory";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { VersionHistorySheet } from "./VersionHistorySheet";
 import { suggestCauseCorrection } from "@/app/actions";
 
@@ -209,23 +208,6 @@ export function StoryDoctorClient() {
   };
 
   const currentVersionId = 'id' in currentStory ? currentStory.id : null;
-
-  const navigateOperationLines = (direction: 'next' | 'prev') => {
-    if (operationLines.length < 2) return;
-
-    const currentIdx = currentOperationLine ? operationLines.findIndex(op => op.id === currentOperationLine.id) : -1;
-    let nextIdx;
-
-    if (direction === 'prev') {
-        // If nothing is selected or the first is selected, go to the last. Otherwise go to previous.
-        nextIdx = currentIdx <= 0 ? operationLines.length - 1 : currentIdx - 1;
-    } else { // 'next'
-        // If nothing is selected or the last is selected, go to the first. Otherwise go to next.
-        nextIdx = currentIdx === -1 ? 0 : (currentIdx + 1) % operationLines.length;
-    }
-    
-    handleSelectOperationLine(operationLines[nextIdx]);
-  };
   
   const handleWorkOrderSelect = (value: string) => {
     if (value === "current") {
@@ -397,24 +379,14 @@ export function StoryDoctorClient() {
                       showUpdateButton={showUpdateButton}
                   />
               </div>
-              
-              {operationLines.length > 1 && (
-                  <div className="mt-4 flex items-center space-x-2">
-                      <Button variant="outline" size="icon" onClick={() => navigateOperationLines('prev')}>
-                          <ChevronLeft className="h-4 w-4" />
-                      </Button>
-                      <span className="text-xs text-muted-foreground">Operations</span>
-                      <Button variant="outline" size="icon" onClick={() => navigateOperationLines('next')}>
-                          <ChevronRight className="h-4 w-4" />
-                      </Button>
-                  </div>
-              )}
           </div>
         </div>
     </div>
   );
 }
  
+    
+
     
 
     
