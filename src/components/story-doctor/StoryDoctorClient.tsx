@@ -41,6 +41,7 @@ export function StoryDoctorClient() {
   const [currentOperationLine, setCurrentOperationLine] = useState<OperationLine | null>(null);
   const [showUpdateButton, setShowUpdateButton] = useState(false);
   const [isHistorySheetOpen, setIsHistorySheetOpen] = useState(false);
+  const [navigationMode, setNavigationMode] = useState<'version' | 'operations-line'>('operations-line');
   
   const handleCreateNewVersion = (story: Omit<Version, "id">) => {
     if (typeof window === 'undefined') return;
@@ -193,10 +194,17 @@ export function StoryDoctorClient() {
   const currentVersionId = 'id' in currentStory ? currentStory.id : null;
 
   const navigateVersion = (direction: 'next' | 'prev') => {
-    const history = currentOperationLine ? currentOperationLine.history : wipWorkOrderHistory;
+    let history: Version[] = [];
+    if (navigationMode === 'version') {
+        history = currentOperationLine ? currentOperationLine.history : wipWorkOrderHistory;
+    } else { // 'operations-line'
+        // This part is for navigating between operation lines, which isn't currently the main focus of this function
+        // but keeping the structure.
+        return; 
+    }
+    
     if (history.length < 2) return;
   
-    // The history for display is reversed, so we use the reversed array for navigation
     const reversedHistory = [...history].reverse();
     const currentIdx = reversedHistory.findIndex(v => v.id === currentVersionId);
   
@@ -206,9 +214,9 @@ export function StoryDoctorClient() {
     }
   
     let nextIdx;
-    if (direction === 'prev') { // Corresponds to ChevronLeft
+    if (direction === 'prev') {
       nextIdx = Math.max(0, currentIdx - 1);
-    } else { // 'next', corresponds to ChevronRight
+    } else {
       nextIdx = Math.min(history.length - 1, currentIdx + 1);
     }
   
@@ -297,7 +305,9 @@ export function StoryDoctorClient() {
   const showVersionHistoryButton = workOrderHistory.length > 5;
   const historyForDisplay = currentOperationLine ? [...currentOperationLine.history].reverse() : [];
   
-  const activeHistory = currentOperationLine ? historyForDisplay : wipWorkOrderHistory;
+  const activeHistory = navigationMode === 'version' 
+    ? (currentOperationLine ? historyForDisplay : wipWorkOrderHistory)
+    : operationLines.map(op => op.finalVersion);
 
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -388,7 +398,11 @@ export function StoryDoctorClient() {
                   </div>
                   
                   <div className="flex-grow">
-                      <Select defaultValue="operations-line">
+                      <Select 
+                        value={navigationMode} 
+                        onValueChange={(value) => setNavigationMode(value as 'version' | 'operations-line')}
+                        defaultValue="operations-line"
+                      >
                           <SelectTrigger>
                               <SelectValue placeholder="Select an option" />
                           </SelectTrigger>
