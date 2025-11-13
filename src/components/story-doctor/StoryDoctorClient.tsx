@@ -338,7 +338,7 @@ export function StoryDoctorClient() {
                 onSelectVersion={handleSelectVersion}
                 currentVersionId={currentVersionId}
             >
-                <Button variant="link" className="text-muted-foreground hover:text-primary">Version History</Button>
+                <Button variant="link" className="text-muted-foreground hover:text-primary">Operation Line List</Button>
             </VersionHistorySheet>
         )}
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleApprove}>Approve</Button>
