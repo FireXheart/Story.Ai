@@ -193,36 +193,40 @@ export function StoryDoctorClient() {
 
   const currentVersionId = 'id' in currentStory ? currentStory.id : null;
 
-  const navigateVersion = (direction: 'next' | 'prev') => {
-    let history: Version[] = [];
-    if (navigationMode === 'version') {
-        history = currentOperationLine ? currentOperationLine.history : wipWorkOrderHistory;
-    } else { // 'operations-line'
-        // This part is for navigating between operation lines, which isn't currently the main focus of this function
-        // but keeping the structure.
-        return; 
-    }
+  const navigate = (direction: 'next' | 'prev') => {
+    if (navigationMode === 'operations-line') {
+      if (operationLines.length < 2) return;
+      const currentIdx = currentOperationLine ? operationLines.findIndex(op => op.id === currentOperationLine.id) : -1;
+      let nextIdx;
+      if (direction === 'prev') {
+        nextIdx = currentIdx > 0 ? currentIdx - 1 : operationLines.length - 1;
+      } else {
+        nextIdx = currentIdx < operationLines.length - 1 ? currentIdx + 1 : 0;
+      }
+      handleSelectOperationLine(operationLines[nextIdx]);
+    } else { // navigationMode === 'version'
+      const history = currentOperationLine ? currentOperationLine.history : wipWorkOrderHistory;
+      if (history.length < 2) return;
+  
+      const reversedHistory = [...history].reverse();
+      const currentIdx = reversedHistory.findIndex(v => v.id === currentVersionId);
     
-    if (history.length < 2) return;
-  
-    const reversedHistory = [...history].reverse();
-    const currentIdx = reversedHistory.findIndex(v => v.id === currentVersionId);
-  
-    if (currentIdx === -1) {
-      setCurrentStory(reversedHistory[0]);
-      return;
-    }
-  
-    let nextIdx;
-    if (direction === 'prev') {
-      nextIdx = Math.max(0, currentIdx - 1);
-    } else {
-      nextIdx = Math.min(history.length - 1, currentIdx + 1);
-    }
-  
-    if (nextIdx !== currentIdx) {
-      setCurrentStory(reversedHistory[nextIdx]);
-      setShowUpdateButton(false);
+      if (currentIdx === -1) {
+        setCurrentStory(reversedHistory[0]);
+        return;
+      }
+    
+      let nextIdx;
+      if (direction === 'prev') {
+        nextIdx = Math.max(0, currentIdx - 1);
+      } else {
+        nextIdx = Math.min(history.length - 1, currentIdx + 1);
+      }
+    
+      if (nextIdx !== currentIdx) {
+        setCurrentStory(reversedHistory[nextIdx]);
+        setShowUpdateButton(false);
+      }
     }
   };
   
@@ -390,7 +394,7 @@ export function StoryDoctorClient() {
                             variant="ghost" 
                             size="icon" 
                             className="rounded-full"
-                            onClick={() => navigateVersion('prev')}
+                            onClick={() => navigate('prev')}
                         >
                             <ChevronLeft className="h-6 w-6" />
                         </Button>
@@ -419,7 +423,7 @@ export function StoryDoctorClient() {
                             variant="ghost" 
                             size="icon" 
                             className="rounded-full"
-                            onClick={() => navigateVersion('next')}
+                            onClick={() => navigate('next')}
                         >
                             <ChevronRight className="h-6 w-6" />
                         </Button>
@@ -433,3 +437,4 @@ export function StoryDoctorClient() {
   );
 }
  
+    
