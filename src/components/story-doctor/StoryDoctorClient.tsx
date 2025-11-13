@@ -294,17 +294,40 @@ export function StoryDoctorClient() {
   };
   
   const activeHistoryContext = currentOperationLine ? workOrderHistory : wipWorkOrderHistory;
-  const isEditingOldVersion = currentVersionId !== null && activeHistoryContext.length > 0 && activeHistoryContext[0].id !== currentVersionId;
-  const originalVersionForEdit = activeHistoryContext.find(v => v.id === currentVersionId);
 
   useEffect(() => {
-    if (isEditingOldVersion && originalVersionForEdit) {
-      const hasChanged = originalVersionForEdit.cause !== currentStory.cause || originalVersionForEdit.correction !== currentStory.correction;
-      setShowUpdateButton(hasChanged);
-    } else {
-      setShowUpdateButton(false);
-    }
-  }, [currentStory, isEditingOldVersion, originalVersionForEdit]);
+      if (!currentVersionId) {
+          setShowUpdateButton(false);
+          return;
+      }
+  
+      // Find the original state of the version being viewed
+      const originalVersion = activeHistoryContext.find(v => v.id === currentVersionId);
+  
+      if (!originalVersion) {
+          setShowUpdateButton(false);
+          return;
+      }
+  
+      // Check if it's the latest version in the WIP history
+      const isLatestWip = !currentOperationLine && wipWorkOrderHistory.length > 0 && wipWorkOrderHistory[0].id === currentVersionId;
+      
+      if (isLatestWip) {
+        setShowUpdateButton(false);
+        return;
+      }
+
+      // Compare for changes
+      const hasCauseChanged = originalVersion.cause !== currentStory.cause;
+      const hasCorrectionChanged = originalVersion.correction !== currentStory.correction;
+  
+      if (hasCauseChanged || hasCorrectionChanged) {
+          setShowUpdateButton(true);
+      } else {
+          setShowUpdateButton(false);
+      }
+  }, [currentStory, currentVersionId, activeHistoryContext, wipWorkOrderHistory, currentOperationLine]);
+
 
   const showVersionHistoryButton = workOrderHistory.length > 5;
   const historyForDisplay = currentOperationLine ? [...currentOperationLine.history].reverse() : [];
@@ -437,6 +460,8 @@ export function StoryDoctorClient() {
   );
 }
  
+    
+
     
 
     
