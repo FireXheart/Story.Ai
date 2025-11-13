@@ -343,13 +343,12 @@ export function StoryDoctorClient() {
   }, [currentStory, currentVersionId, workOrderHistory, wipWorkOrderHistory, currentOperationLine]);
 
 
-  const showVersionHistoryButton = currentOperationLine ? workOrderHistory.length > 5 : wipWorkOrderHistory.length > 5;
+  const activeHistoryForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [...wipWorkOrderHistory].reverse();
+  const showVersionHistoryButton = activeHistoryForDisplay.length > 5;
   
-  const historyForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [...wipWorkOrderHistory].reverse();
-  
-  const activeHistory = navigationMode === 'version' 
+  const activeHistoryForNavigation = navigationMode === 'version' 
     ? (currentOperationLine ? [...currentOperationLine.history].reverse() : [...wipWorkOrderHistory].reverse())
-    : operationLines.map(op => op.finalVersion);
+    : operationLines;
 
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -378,7 +377,7 @@ export function StoryDoctorClient() {
             <VersionHistorySheet 
                 isOpen={isHistorySheetOpen}
                 onOpenChange={setIsHistorySheetOpen}
-                versions={historyForDisplay}
+                versions={activeHistoryForDisplay}
                 onSelectVersion={handleSelectVersion}
                 currentVersionId={currentVersionId}
             >
@@ -400,10 +399,10 @@ export function StoryDoctorClient() {
             </div>
           )}
           <div className="absolute right-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(50% + 18rem)) translateY(calc(2rem - 24px))' }}>
-              {currentOperationLine && historyForDisplay.length > 1 && (
+              {currentOperationLine && activeHistoryForDisplay.length > 1 && (
                   <>
                       <VersionHistory 
-                          versions={historyForDisplay}
+                          versions={activeHistoryForDisplay}
                           onSelectVersion={handleSelectVersion}
                           currentVersionId={currentVersionId}
                           side="right"
@@ -427,7 +426,7 @@ export function StoryDoctorClient() {
               {(currentOperationLine || (wipWorkOrderHistory.length > 0 && navigationMode === 'version')) && (
                 <div className="mt-4 flex items-center space-x-2 w-full max-w-xs">
                   <div className="flex-shrink-0">
-                    {activeHistory.length > 1 && (
+                    {activeHistoryForNavigation.length > 1 && (
                         <Button 
                             variant="ghost" 
                             size="icon" 
@@ -456,7 +455,7 @@ export function StoryDoctorClient() {
                   </div>
 
                   <div className="flex-shrink-0">
-                    {activeHistory.length > 1 && (
+                    {activeHistoryForNavigation.length > 1 && (
                         <Button 
                             variant="ghost" 
                             size="icon" 
