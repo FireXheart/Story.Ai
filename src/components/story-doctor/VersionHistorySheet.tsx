@@ -39,7 +39,7 @@ export function VersionHistorySheet({
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent side="left" className="w-[400px] sm:w-[540px]">
         <SheetHeader>
-          <SheetTitle>Work Order Version History</SheetTitle>
+          <SheetTitle>Operation Line List</SheetTitle>
         </SheetHeader>
         <ScrollArea className="h-[calc(100vh-80px)] pr-4 mt-4">
           <div className="space-y-4">
