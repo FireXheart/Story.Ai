@@ -248,6 +248,8 @@ export function StoryDoctorClient() {
   const showOpLineHistoryButton = activeHistoryForDisplay.length > 5;
   const showWipHistoryButton = wipWorkOrderHistory.length > 5;
   const showBlankState = !currentOperationLine;
+  const isUpdating = wipWorkOrderHistory.length > 0;
+
 
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -340,6 +342,7 @@ export function StoryDoctorClient() {
                       story={currentStory}
                       setStory={setCurrentStory}
                       onSubmit={handleCreateNewVersion}
+                      isUpdating={isUpdating}
                   />
               </div>
           </div>
@@ -353,6 +356,7 @@ export function StoryDoctorClient() {
     
 
     
+
 
 
 
