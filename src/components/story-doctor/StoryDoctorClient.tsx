@@ -401,6 +401,17 @@ export function StoryDoctorClient() {
                     </div>
                   </div>
               </div>
+              <div className="mt-4 w-full max-w-xs">
+                <Select>
+                    <SelectTrigger>
+                        <SelectValue placeholder="Select an option" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="version">Version</SelectItem>
+                        <SelectItem value="operations-line">Operations line</SelectItem>
+                    </SelectContent>
+                </Select>
+              </div>
           </div>
         </div>
     </div>
@@ -408,3 +419,4 @@ export function StoryDoctorClient() {
 }
 
     
+
