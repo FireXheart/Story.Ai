@@ -423,51 +423,6 @@ export function StoryDoctorClient() {
                   />
               </div>
 
-              {(currentOperationLine || (wipWorkOrderHistory.length > 0 && navigationMode === 'version')) && (
-                <div className="mt-4 flex items-center space-x-2 w-full max-w-xs">
-                  <div className="flex-shrink-0">
-                    {activeHistoryForNavigation.length > 1 && (
-                        <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="rounded-full"
-                            onClick={() => navigate('prev')}
-                        >
-                            <ChevronLeft className="h-6 w-6" />
-                        </Button>
-                    )}
-                  </div>
-                  
-                  <div className="flex-grow">
-                      <Select 
-                        value={navigationMode} 
-                        onValueChange={(value) => setNavigationMode(value as 'version' | 'operations-line')}
-                        defaultValue="operations-line"
-                      >
-                          <SelectTrigger>
-                              <SelectValue placeholder="Select an option" />
-                          </SelectTrigger>
-                          <SelectContent>
-                              <SelectItem value="version">Version</SelectItem>
-                              <SelectItem value="operations-line">Operations line</SelectItem>
-                          </SelectContent>
-                      </Select>
-                  </div>
-
-                  <div className="flex-shrink-0">
-                    {activeHistoryForNavigation.length > 1 && (
-                        <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="rounded-full"
-                            onClick={() => navigate('next')}
-                        >
-                            <ChevronRight className="h-6 w-6" />
-                        </Button>
-                    )}
-                  </div>
-                </div>
-              )}
           </div>
         </div>
     </div>
