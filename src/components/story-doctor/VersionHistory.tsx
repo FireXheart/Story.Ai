@@ -122,8 +122,7 @@ export function VersionHistory({
         const totalVersions = versions.length;
 
         if (side === 'right') {
-          // For the right stack, number based on the total count, in ascending order.
-          cardLabel = `Operation line ${originalIndex + 1}`;
+          cardLabel = `${label} ${originalIndex + 1}`;
         } else {
           // For the left stack (wip versions)
           const versionNumber = totalVersions - originalIndex;

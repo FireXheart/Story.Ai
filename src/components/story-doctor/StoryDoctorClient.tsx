@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { VersionHistory } from "./VersionHistory";
 import { VersionHistorySheet } from "./VersionHistorySheet";
 import { suggestCauseCorrection } from "@/app/actions";
+import { WipVersionHistorySheet } from "./WipVersionHistorySheet";
 
 const initialStoryState: Omit<Version, "id"> = {
   complaint: "",
@@ -40,6 +41,7 @@ export function StoryDoctorClient() {
   const [currentOperationLine, setCurrentOperationLine] = useState<OperationLine | null>(null);
   const [showUpdateButton, setShowUpdateButton] = useState(false);
   const [isHistorySheetOpen, setIsHistorySheetOpen] = useState(false);
+  const [isWipHistorySheetOpen, setIsWipHistorySheetOpen] = useState(false);
   
   const handleCreateNewVersion = (story: Omit<Version, "id">) => {
     if (typeof window === 'undefined') return;
@@ -159,6 +161,7 @@ export function StoryDoctorClient() {
     setCurrentStory(version);
     setShowUpdateButton(false);
     setIsHistorySheetOpen(false);
+    setIsWipHistorySheetOpen(false);
   }
 
   const handleSelectOperationLine = (opLine: OperationLine) => {
@@ -304,8 +307,9 @@ export function StoryDoctorClient() {
   }, [currentStory, currentVersionId, workOrderHistory, wipWorkOrderHistory, currentOperationLine]);
 
 
-  const activeHistoryForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [...wipWorkOrderHistory].reverse();
-  const showVersionHistoryButton = activeHistoryForDisplay.length > 5;
+  const activeHistoryForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [];
+  const showOpLineHistoryButton = activeHistoryForDisplay.length > 1;
+  const showWipHistoryButton = wipWorkOrderHistory.length > 1;
   
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -330,7 +334,7 @@ export function StoryDoctorClient() {
         <Button variant="link" className="text-muted-foreground hover:text-primary">Edit</Button>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
         <Button variant="link" className="text-muted-foreground hover.text-primary" onClick={handleSuggestAlternate}>Suggest Alt.</Button>
-        {showVersionHistoryButton && (
+        {showOpLineHistoryButton && (
             <VersionHistorySheet 
                 isOpen={isHistorySheetOpen}
                 onOpenChange={setIsHistorySheetOpen}
@@ -340,6 +344,17 @@ export function StoryDoctorClient() {
             >
                 <Button variant="link" className="text-muted-foreground hover:text-primary">Operation Line List</Button>
             </VersionHistorySheet>
+        )}
+        {showWipHistoryButton && (
+          <WipVersionHistorySheet
+              isOpen={isWipHistorySheetOpen}
+              onOpenChange={setIsWipHistorySheetOpen}
+              versions={[...wipWorkOrderHistory].reverse()}
+              onSelectVersion={handleSelectVersion}
+              currentVersionId={currentVersionId}
+          >
+              <Button variant="link" className="text-muted-foreground hover:text-primary">WIP History</Button>
+          </WipVersionHistorySheet>
         )}
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleApprove}>Approve</Button>
       </div>
@@ -356,13 +371,14 @@ export function StoryDoctorClient() {
             </div>
           )}
           <div className="absolute right-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(50% + 18rem)) translateY(calc(2rem - 24px))' }}>
-              {currentOperationLine && activeHistoryForDisplay.length > 1 && (
+              {currentOperationLine && activeHistoryForDisplay.length > 0 && (
                   <>
                       <VersionHistory 
                           versions={activeHistoryForDisplay}
                           onSelectVersion={handleSelectVersion}
                           currentVersionId={currentVersionId}
                           side="right"
+                          label="Operation Line"
                       />
                   </>
               )}
@@ -398,3 +414,4 @@ export function StoryDoctorClient() {
     
 
     
+
