@@ -320,6 +320,8 @@ export function StoryDoctorClient() {
   const showOpLineHistoryButton = activeHistoryForDisplay.length > 5;
   const showWipHistoryButton = wipWorkOrderHistory.length > 5;
   
+  const isPreviewingWip = !currentOperationLine && currentVersionId !== (wipWorkOrderHistory[0]?.id || null);
+
   return (
     <div className="flex flex-col items-center min-h-screen">
       <Header onImport={handleImport} />
@@ -401,7 +403,7 @@ export function StoryDoctorClient() {
                       setStory={setCurrentStory}
                       onSubmit={handleCreateNewVersion}
                       onUpdate={handleUpdateVersion}
-                      showUpdateButton={showUpdateButton}
+                      showUpdateButton={showUpdateButton || isPreviewingWip}
                   />
               </div>
           </div>
