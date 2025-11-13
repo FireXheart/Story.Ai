@@ -126,12 +126,15 @@ export function VersionHistory({
         } else {
           // For the left stack (wip versions)
           const versionNumber = totalVersions - originalIndex;
-          if (versionNumber === 1 && totalVersions > 1) {
-            cardLabel = 'Original';
-          } else if (originalIndex === 0) {
+          if (originalIndex === 0 && totalVersions > 1) {
             cardLabel = 'Latest';
-          } else {
-            cardLabel = `Version ${versionNumber}`;
+          } else if (originalIndex === totalVersions - 1) {
+            cardLabel = 'Original';
+          } else if (originalIndex === 0 && totalVersions === 1) {
+             cardLabel = 'Original';
+          }
+           else {
+            cardLabel = `Version ${versionNumber - 1}`;
           }
         }
 
@@ -156,5 +159,3 @@ export function VersionHistory({
     </div>
   );
 }
-
-
