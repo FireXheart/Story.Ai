@@ -122,11 +122,11 @@ export function VersionHistory({
 
         if (side === 'right') {
           // For the right stack, number based on the total count, in ascending order.
-          cardLabel = `Operation line ${originalIndex + 1}`;
+          cardLabel = `Operation line ${totalVersions - originalIndex}`;
         } else {
           // For the left stack (wip versions)
           const versionNumber = totalVersions - originalIndex;
-          if (versionNumber === 1) {
+          if (versionNumber === 1 && totalVersions > 1) {
             cardLabel = 'Original';
           } else if (originalIndex === 0) {
             cardLabel = 'Latest';
@@ -156,4 +156,5 @@ export function VersionHistory({
     </div>
   );
 }
+
 
