@@ -276,37 +276,37 @@ export function StoryDoctorClient() {
   };
   
   useEffect(() => {
-    // Default to not showing the update button
     setShowUpdateButton(false);
   
-    // Can't update if there's no version selected
     if (!currentVersionId) {
       return;
     }
   
-    // Do not show update button for approved operation lines
-    if (currentOperationLine) {
+    // Condition 1: Must be editing from the WIP history (left stack), not a completed operation line.
+    const isEditingWip = !currentOperationLine && wipWorkOrderHistory.length > 0;
+    if (!isEditingWip) {
       return;
     }
   
-    // Check if we are editing a historical version from the WIP stack (left side)
-    const isEditingWipHistory = wipWorkOrderHistory.length > 1 && currentVersionId !== wipWorkOrderHistory[0].id;
+    // Condition 2: The current story must not be the latest version in the WIP history.
+    const isEditingOldWipVersion = currentVersionId !== wipWorkOrderHistory[0].id;
+    if (!isEditingOldWipVersion) {
+      return;
+    }
   
-    if (isEditingWipHistory) {
-      // Find the original state of the version being edited
-      const originalVersion = wipWorkOrderHistory.find(v => v.id === currentVersionId);
+    // Find the original state of the old version being edited.
+    const originalVersion = wipWorkOrderHistory.find(v => v.id === currentVersionId);
+    if (!originalVersion) {
+      return;
+    }
   
-      if (originalVersion) {
-        // Check if any field has changed compared to its original state
-        const hasChanged =
-          originalVersion.complaint !== currentStory.complaint ||
-          originalVersion.cause !== currentStory.cause ||
-          originalVersion.correction !== currentStory.correction;
-        
-        if (hasChanged) {
-          setShowUpdateButton(true);
-        }
-      }
+    // Condition 3: The 'cause' or 'correction' text must have changed.
+    const hasCauseOrCorrectionChanged =
+      originalVersion.cause !== currentStory.cause ||
+      originalVersion.correction !== currentStory.correction;
+  
+    if (hasCauseOrCorrectionChanged) {
+      setShowUpdateButton(true);
     }
   }, [currentStory, currentVersionId, wipWorkOrderHistory, currentOperationLine]);
 
