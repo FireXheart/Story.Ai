@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import type { Version } from "@/lib/types";
 import { StoryEditor } from "./StoryEditor";
@@ -39,7 +39,6 @@ export function StoryDoctorClient() {
   const [wipWorkOrderHistory, setWipWorkOrderHistory] = useState<Version[]>([]);
   const [operationLines, setOperationLines] = useState<OperationLine[]>([]);
   const [currentOperationLine, setCurrentOperationLine] = useState<OperationLine | null>(null);
-  const [showUpdateButton, setShowUpdateButton] = useState(false);
   const [isHistorySheetOpen, setIsHistorySheetOpen] = useState(false);
   const [isWipHistorySheetOpen, setIsWipHistorySheetOpen] = useState(false);
   
@@ -88,44 +87,6 @@ export function StoryDoctorClient() {
         setWipWorkOrderHistory([newVersion, ...wipWorkOrderHistory]);
         setCurrentStory(newVersion);
     }
-    setShowUpdateButton(false);
-  };
-  
-  const handleUpdateVersion = () => {
-    if (!currentStory || !('id' in currentStory)) return;
-
-    const currentVersion = currentStory as Version;
-  
-    // Determine which history to update
-    if (currentOperationLine) {
-      // We are editing a version from a past operation line
-      setWorkOrderHistory(prevHistory => 
-        prevHistory.map(version => 
-          version.id === currentVersion.id ? currentVersion : version
-        )
-      );
-      // Also update the history within the operationLines state
-      setOperationLines(prevOpLines => prevOpLines.map(opLine => {
-        if (opLine.id === currentOperationLine.id) {
-          const updatedHistory = opLine.history.map(v => v.id === currentVersion.id ? currentVersion : v);
-          return { ...opLine, history: updatedHistory };
-        }
-        return opLine;
-      }));
-    } else {
-      // We are editing a version from the WIP history (left stack)
-      setWipWorkOrderHistory(prevHistory => 
-        prevHistory.map(version => 
-          version.id === currentVersion.id ? currentVersion : version
-        )
-      );
-    }
-  
-    toast({
-      title: "Version Updated",
-      description: "Your changes have been saved to this version.",
-    });
-    setShowUpdateButton(false);
   };
 
 
@@ -159,9 +120,6 @@ export function StoryDoctorClient() {
 
   const handleSelectVersion = (version: Version) => {
     setCurrentStory(version);
-    // We explicitly set showUpdateButton to false when a version is selected.
-    // The useEffect will then determine if it should be shown based on edits.
-    setShowUpdateButton(false);
     setIsHistorySheetOpen(false);
     setIsWipHistorySheetOpen(false);
   }
@@ -171,7 +129,6 @@ export function StoryDoctorClient() {
     setWorkOrderHistory(opLine.history);
     setCurrentStory(opLine.finalVersion);
     setWipWorkOrderHistory([]);
-    setShowUpdateButton(false);
   };
 
   const handleSuggestAlternate = async () => {
@@ -277,37 +234,6 @@ export function StoryDoctorClient() {
     });
   };
   
-  useEffect(() => {
-    setShowUpdateButton(false);
-  
-    // We only want to show the update button if we're editing an old version from the WIP history.
-    // currentOperationLine being non-null means we're looking at a completed operation line.
-    if (currentOperationLine || !currentVersionId || wipWorkOrderHistory.length === 0) {
-      return;
-    }
-  
-    // The latest version is always at index 0. If the current story is the latest one, we should show "Submit", not "Update".
-    const isEditingLatestWipVersion = currentVersionId === wipWorkOrderHistory[0].id;
-    if (isEditingLatestWipVersion) {
-      return;
-    }
-  
-    // At this point, we know we are editing an old version from the WIP history.
-    // Now, find the original state of that version to compare against.
-    const originalVersion = wipWorkOrderHistory.find(v => v.id === currentVersionId);
-    if (!originalVersion) {
-      return;
-    }
-  
-    // Finally, check if the cause or correction text has actually changed.
-    const hasTextChanged =
-      originalVersion.cause !== currentStory.cause ||
-      originalVersion.correction !== currentStory.correction;
-  
-    if (hasTextChanged) {
-      setShowUpdateButton(true);
-    }
-  }, [currentStory, currentVersionId, wipWorkOrderHistory, currentOperationLine]);
 
   const activeHistoryForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [];
   const showOpLineHistoryButton = activeHistoryForDisplay.length > 5;
@@ -393,8 +319,6 @@ export function StoryDoctorClient() {
                       story={currentStory}
                       setStory={setCurrentStory}
                       onSubmit={handleCreateNewVersion}
-                      onUpdate={handleUpdateVersion}
-                      showUpdateButton={showUpdateButton}
                   />
               </div>
           </div>
