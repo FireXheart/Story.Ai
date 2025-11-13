@@ -188,24 +188,27 @@ export function StoryDoctorClient() {
   const currentVersionId = 'id' in currentStory ? currentStory.id : null;
 
   const navigateVersion = (direction: 'next' | 'prev') => {
-    if (workOrderHistory.length < 2) return;
+    const history = currentOperationLine ? currentOperationLine.history : workOrderHistory;
+    if (history.length < 2) return;
   
-    const currentIdx = workOrderHistory.findIndex(v => v.id === currentVersionId);
+    // The history for display is reversed, so we use the reversed array for navigation
+    const reversedHistory = [...history].reverse();
+    const currentIdx = reversedHistory.findIndex(v => v.id === currentVersionId);
   
     if (currentIdx === -1) {
-      setCurrentStory(workOrderHistory[0]);
+      setCurrentStory(reversedHistory[0]);
       return;
     }
   
     let nextIdx;
-    if (direction === 'next') {
+    if (direction === 'prev') { // Corresponds to ChevronLeft
       nextIdx = Math.max(0, currentIdx - 1);
-    } else { // 'prev'
-      nextIdx = Math.min(workOrderHistory.length - 1, currentIdx + 1);
+    } else { // 'next', corresponds to ChevronRight
+      nextIdx = Math.min(history.length - 1, currentIdx + 1);
     }
   
     if (nextIdx !== currentIdx) {
-      setCurrentStory(workOrderHistory[nextIdx]);
+      setCurrentStory(reversedHistory[nextIdx]);
       setShowUpdateButton(false);
     }
   };
@@ -227,10 +230,13 @@ export function StoryDoctorClient() {
   const handleImport = (data: any[]) => {
     if (typeof window === 'undefined') return;
 
-    const workOrders = new Map<string, Version[]>();
+    // Preserve the order of work orders as they appear in the sheet
+    const orderedWorkOrderIds = Array.from(new Set(data.map(row => row['Work Order ID'])));
 
+    const workOrders = new Map<string, Version[]>();
     data.forEach((row: any) => {
-        const workOrderId = row['Work Order ID'] || `wo-${window.crypto.randomUUID()}`;
+        const workOrderId = row['Work Order ID'];
+        if (!workOrderId) return;
         
         if (!workOrders.has(workOrderId)) {
             workOrders.set(workOrderId, []);
@@ -246,9 +252,9 @@ export function StoryDoctorClient() {
         workOrders.get(workOrderId)!.push(version);
     });
 
-    const newOperationLines: OperationLine[] = Array.from(workOrders.entries()).map(([_, versions]) => {
+    const newOperationLines: OperationLine[] = orderedWorkOrderIds.map(workOrderId => {
+        const versions = workOrders.get(workOrderId) || [];
         // Assuming the last entry for a work order in the sheet is the latest/final one.
-        // You might need to sort by a date if available.
         const reversedVersions = [...versions].reverse();
         const finalVersion = reversedVersions[0];
 
@@ -257,7 +263,7 @@ export function StoryDoctorClient() {
             finalVersion: finalVersion,
             history: reversedVersions,
         };
-    });
+    }).filter(ol => ol.finalVersion); // Filter out any empty/invalid work orders
 
 
     setOperationLines(prev => [...newOperationLines, ...prev]);
@@ -282,6 +288,7 @@ export function StoryDoctorClient() {
   }, [currentStory, isEditingOldVersion, originalVersionForEdit]);
 
   const showVersionHistoryButton = workOrderHistory.length > 5;
+  const historyForDisplay = currentOperationLine ? currentOperationLine.history : workOrderHistory;
 
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -293,7 +300,7 @@ export function StoryDoctorClient() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="current">Current Work Order</SelectItem>
-            {[...operationLines].reverse().map((opLine, index) => (
+            {operationLines.map((opLine, index) => (
                 <SelectItem key={opLine.id} value={opLine.id}>
                     {`Work Order ${index + 1}`}
                 </SelectItem>
@@ -310,7 +317,7 @@ export function StoryDoctorClient() {
             <VersionHistorySheet 
                 isOpen={isHistorySheetOpen}
                 onOpenChange={setIsHistorySheetOpen}
-                versions={workOrderHistory}
+                versions={historyForDisplay}
                 onSelectVersion={handleSelectVersion}
                 currentVersionId={currentVersionId}
             >
@@ -321,11 +328,11 @@ export function StoryDoctorClient() {
       </div>
       
       <div className="w-full flex justify-center items-start relative mt-4">
-        <div className="absolute right-1/2 -translate-x-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(50% + 18rem)) translateY(calc(2rem - 24px))' }}>
-              {workOrderHistory.length > 1 && (
+        <div className="absolute right-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(50% + 18rem)) translateY(calc(2rem - 24px))' }}>
+              {historyForDisplay.length > 1 && (
                   <>
                       <VersionHistory 
-                          versions={[...workOrderHistory].reverse()}
+                          versions={[...historyForDisplay].reverse()}
                           onSelectVersion={handleSelectVersion}
                           currentVersionId={currentVersionId}
                           side="right"
@@ -340,7 +347,7 @@ export function StoryDoctorClient() {
                   <div className="relative">
                     <div className="flex items-center">
                       <div className="w-16 h-10 flex-shrink-0">
-                        {workOrderHistory.length > 1 && (
+                        {historyForDisplay.length > 1 && (
                             <Button 
                                 variant="ghost" 
                                 size="icon" 
@@ -363,7 +370,7 @@ export function StoryDoctorClient() {
                       </div>
 
                       <div className="w-16 h-10 flex-shrink-0 flex justify-end">
-                        {workOrderHistory.length > 1 && (
+                        {historyForDisplay.length > 1 && (
                             <Button 
                                 variant="ghost" 
                                 size="icon" 
@@ -382,5 +389,3 @@ export function StoryDoctorClient() {
     </div>
   );
 }
-
-    
