@@ -75,10 +75,7 @@ export function VersionHistory({
                 }
                 const transform = `translateX(${xOffset}px) scale(${scale}) rotateY(${rotationY}deg)`;
 
-                let cardLabel = "";
-                if (side === 'right' && reversedIndex === 0) {
-                  cardLabel = "Operation Line";
-                }
+                const cardLabel = "";
 
                 return (
                     <div
