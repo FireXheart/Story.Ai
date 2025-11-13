@@ -36,6 +36,7 @@ export function StoryDoctorClient() {
   const [currentStory, setCurrentStory] =
     useState<Omit<Version, "id">>(initialStoryState);
   const [workOrderHistory, setWorkOrderHistory] = useState<Version[]>([]);
+  const [wipWorkOrderHistory, setWipWorkOrderHistory] = useState<Version[]>([]);
   const [operationLines, setOperationLines] = useState<OperationLine[]>([]);
   const [currentOperationLine, setCurrentOperationLine] = useState<OperationLine | null>(null);
   const [showUpdateButton, setShowUpdateButton] = useState(false);
@@ -52,7 +53,7 @@ export function StoryDoctorClient() {
         return;
     }
 
-    const latestVersionInHistory = workOrderHistory[0];
+    const latestVersionInHistory = wipWorkOrderHistory[0];
     const complaintHasChanged = latestVersionInHistory && story.complaint !== latestVersionInHistory.complaint;
 
     if (complaintHasChanged) {
@@ -61,7 +62,7 @@ export function StoryDoctorClient() {
             const newOperationLine: OperationLine = {
                 id: window.crypto.randomUUID(),
                 finalVersion: latestVersionInHistory,
-                history: [...workOrderHistory],
+                history: [...wipWorkOrderHistory],
             };
             setOperationLines([newOperationLine, ...operationLines]);
             toast({
@@ -75,7 +76,7 @@ export function StoryDoctorClient() {
             id: window.crypto.randomUUID(),
             ...story,
         };
-        setWorkOrderHistory([newWorkOrder]);
+        setWipWorkOrderHistory([newWorkOrder]);
         setCurrentStory(newWorkOrder);
     } else {
         // Complaint is the same or it's the first version, so just add a new version.
@@ -83,7 +84,7 @@ export function StoryDoctorClient() {
             id: window.crypto.randomUUID(),
             ...story,
         };
-        setWorkOrderHistory([newVersion, ...workOrderHistory]);
+        setWipWorkOrderHistory([newVersion, ...wipWorkOrderHistory]);
         setCurrentStory(newVersion);
     }
     setShowUpdateButton(false);
@@ -92,7 +93,10 @@ export function StoryDoctorClient() {
   const handleUpdateVersion = () => {
     if (!currentStory || !('id' in currentStory)) return;
 
-    setWorkOrderHistory(prevHistory => 
+    const historyToUpdate = currentOperationLine ? workOrderHistory : wipWorkOrderHistory;
+    const setHistory = currentOperationLine ? setWorkOrderHistory : setWipWorkOrderHistory;
+
+    setHistory(prevHistory => 
       prevHistory.map(version => 
         version.id === (currentStory as Version).id ? (currentStory as Version) : version
       )
@@ -108,12 +112,12 @@ export function StoryDoctorClient() {
 
   const handleApprove = () => {
     if (typeof window === 'undefined') return;
-    if (workOrderHistory.length > 0) {
-        const finalVersion = workOrderHistory[0];
+    if (wipWorkOrderHistory.length > 0) {
+        const finalVersion = wipWorkOrderHistory[0];
         const newOperationLine: OperationLine = {
             id: window.crypto.randomUUID(),
             finalVersion,
-            history: [...workOrderHistory],
+            history: [...wipWorkOrderHistory],
         };
         setOperationLines([newOperationLine, ...operationLines]);
 
@@ -122,7 +126,7 @@ export function StoryDoctorClient() {
             description: "Work order has been approved and added to operation line.",
         });
         setCurrentStory(initialStoryState);
-        setWorkOrderHistory([]);
+        setWipWorkOrderHistory([]);
         setCurrentOperationLine(null);
     }
     else {
@@ -144,6 +148,7 @@ export function StoryDoctorClient() {
     setCurrentOperationLine(opLine);
     setWorkOrderHistory(opLine.history);
     setCurrentStory(opLine.finalVersion);
+    setWipWorkOrderHistory([]);
     setShowUpdateButton(false);
   };
 
@@ -188,7 +193,7 @@ export function StoryDoctorClient() {
   const currentVersionId = 'id' in currentStory ? currentStory.id : null;
 
   const navigateVersion = (direction: 'next' | 'prev') => {
-    const history = currentOperationLine ? currentOperationLine.history : workOrderHistory;
+    const history = currentOperationLine ? currentOperationLine.history : wipWorkOrderHistory;
     if (history.length < 2) return;
   
     // The history for display is reversed, so we use the reversed array for navigation
@@ -216,9 +221,8 @@ export function StoryDoctorClient() {
   const handleWorkOrderSelect = (value: string) => {
     if (value === "current") {
       setCurrentOperationLine(null);
-      // This is tricky. We need to restore the state of the work-in-progress.
-      // For now, let's just reset to the latest version of it. A more robust solution might need to save/restore WIP state.
-      setCurrentStory(workOrderHistory[0] || initialStoryState);
+      setCurrentStory(wipWorkOrderHistory[0] || initialStoryState);
+      setWorkOrderHistory([]);
     } else {
       const selectedOpLine = operationLines.find(op => op.id === value);
       if (selectedOpLine) {
@@ -267,6 +271,9 @@ export function StoryDoctorClient() {
 
 
     setOperationLines(prev => [...newOperationLines, ...prev]);
+    setWipWorkOrderHistory([]);
+    setCurrentOperationLine(null);
+    setCurrentStory(initialStoryState);
 
     toast({
         title: "Import Successful",
@@ -274,9 +281,9 @@ export function StoryDoctorClient() {
     });
   };
   
-  const isEditingOldVersion = currentVersionId !== null && workOrderHistory.length > 0 && workOrderHistory[0].id !== currentVersionId;
+  const isEditingOldVersion = currentVersionId !== null && (currentOperationLine ? workOrderHistory : wipWorkOrderHistory).length > 0 && (currentOperationLine ? workOrderHistory : wipWorkOrderHistory)[0].id !== currentVersionId;
 
-  const originalVersionForEdit = workOrderHistory.find(v => v.id === currentVersionId);
+  const originalVersionForEdit = (currentOperationLine ? workOrderHistory : wipWorkOrderHistory).find(v => v.id === currentVersionId);
 
   useEffect(() => {
     if (isEditingOldVersion && originalVersionForEdit) {
@@ -288,7 +295,7 @@ export function StoryDoctorClient() {
   }, [currentStory, isEditingOldVersion, originalVersionForEdit]);
 
   const showVersionHistoryButton = workOrderHistory.length > 5;
-  const historyForDisplay = currentOperationLine ? currentOperationLine.history : workOrderHistory;
+  const historyForDisplay = currentOperationLine ? currentOperationLine.history : [];
 
   return (
     <div className="flex flex-col items-center min-h-screen">
@@ -330,7 +337,7 @@ export function StoryDoctorClient() {
       <div className="w-full flex justify-center items-start relative mt-4">
           <div className="absolute left-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(calc(2rem - 24px))' }}>
               <VersionHistory 
-                  versions={workOrderHistory}
+                  versions={wipWorkOrderHistory}
                   onSelectVersion={handleSelectVersion}
                   currentVersionId={currentVersionId}
                   side="left"
@@ -355,7 +362,7 @@ export function StoryDoctorClient() {
                   <div className="relative">
                     <div className="flex items-center">
                       <div className="w-16 h-10 flex-shrink-0">
-                        {historyForDisplay.length > 1 && (
+                        {(currentOperationLine ? historyForDisplay : wipWorkOrderHistory).length > 1 && (
                             <Button 
                                 variant="ghost" 
                                 size="icon" 
@@ -378,7 +385,7 @@ export function StoryDoctorClient() {
                       </div>
 
                       <div className="w-16 h-10 flex-shrink-0 flex justify-end">
-                        {historyForDisplay.length > 1 && (
+                        {(currentOperationLine ? historyForDisplay : wipWorkOrderHistory).length > 1 && (
                             <Button 
                                 variant="ghost" 
                                 size="icon" 
@@ -397,3 +404,5 @@ export function StoryDoctorClient() {
     </div>
   );
 }
+
+    
