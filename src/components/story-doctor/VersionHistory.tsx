@@ -76,8 +76,8 @@ export function VersionHistory({
                 const transform = `translateX(${xOffset}px) scale(${scale}) rotateY(${rotationY}deg)`;
 
                 let cardLabel = "";
-                if (isSelected) {
-                    cardLabel = side === 'left' ? "Latest" : "Operation Line";
+                if (isSelected && side === 'right') {
+                    cardLabel = "Operation Line";
                 }
 
                 return (
