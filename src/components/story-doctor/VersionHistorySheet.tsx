@@ -29,10 +29,8 @@ export function VersionHistorySheet({
 }: VersionHistorySheetProps) {
   const getVersionLabel = (index: number, total: number) => {
     // The versions are reversed for display (latest first)
-    const originalIndex = total - 1 - index;
-    if (originalIndex === total - 1 && total > 1) return "Latest";
-    if (originalIndex === 0) return "Original";
-    return `Version ${originalIndex}`;
+    const versionNumber = total - index;
+    return `Operation line ${versionNumber}`;
   };
 
 
