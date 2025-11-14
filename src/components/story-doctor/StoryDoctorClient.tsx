@@ -130,9 +130,8 @@ export function StoryDoctorClient() {
     setIsEditDialogOpen(false);
 
     const isWipVersion = wipWorkOrderHistory.some(v => v.id === version.id);
-    const isLatestInWip = isWipVersion && wipWorkOrderHistory[0].id === version.id;
 
-    if (isWipVersion && !isLatestInWip) {
+    if (isWipVersion) {
         setIsUpdateMode(true);
     } else {
         setIsUpdateMode(false);
