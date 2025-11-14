@@ -256,7 +256,7 @@ export function StoryDoctorClient() {
   
 
   const activeHistoryForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [];
-  const showOpLineHistoryButton = activeHistoryForDisplay.length > 0;
+  const showOpLineHistoryButton = activeHistoryForDisplay.length > 5;
   const showWipHistoryButton = wipWorkOrderHistory.length > 0;
   const showBlankState = !currentOperationLine;
   
