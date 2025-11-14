@@ -53,6 +53,8 @@ export function StoryDoctorClient() {
   const [isWipHistorySheetOpen, setIsWipHistorySheetOpen] = useState(false);
   const [isOpLineHistorySheetOpen, setIsOpLineHistorySheetOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isSuggesting, setIsSuggesting] = useState(false);
+  const [isApproving, setIsApproving] = useState(false);
 
   const [isUpdateMode, setIsUpdateMode] = useState(false);
   
@@ -98,6 +100,7 @@ export function StoryDoctorClient() {
 
   const handleApprove = () => {
     if (typeof window === 'undefined') return;
+    setIsApproving(true);
     if (wipWorkOrderHistory.length > 0) {
         const finalVersion = wipWorkOrderHistory[0];
         const newOperationLine: OperationLine = {
@@ -122,6 +125,7 @@ export function StoryDoctorClient() {
             description: "No work order to approve.",
         });
     }
+    setIsApproving(false);
   };
 
   const handleSelectVersion = (version: Version) => {
@@ -157,6 +161,7 @@ export function StoryDoctorClient() {
         return;
     }
 
+    setIsSuggesting(true);
     toast({
         title: "Generating Suggestions",
         description: "The AI is thinking...",
@@ -182,6 +187,8 @@ export function StoryDoctorClient() {
             title: "Suggestion Failed",
             description: "Could not generate suggestions.",
         });
+    } finally {
+        setIsSuggesting(false);
     }
   };
 
@@ -291,7 +298,17 @@ export function StoryDoctorClient() {
           Edit
         </Button>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
-        <Button variant="link" className="text-muted-foreground hover.text-primary" onClick={handleSuggestAlternate}>Suggest Alt.</Button>
+        <Button 
+            variant="link" 
+            className={cn(
+                "hover:text-primary",
+                isSuggesting ? "text-foreground font-bold" : "text-muted-foreground"
+            )}
+            onClick={handleSuggestAlternate}
+            disabled={isSuggesting}
+        >
+            Suggest Alt.
+        </Button>
         {showOpLineHistoryButton && (
             <VersionHistorySheet 
                 isOpen={isOpLineHistorySheetOpen}
@@ -330,7 +347,17 @@ export function StoryDoctorClient() {
             </Button>
           </WipVersionHistorySheet>
         )}
-        <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleApprove}>Approve</Button>
+        <Button 
+            variant="link" 
+            className={cn(
+                "hover:text-primary",
+                isApproving ? "text-foreground font-bold" : "text-muted-foreground"
+            )}
+            onClick={handleApprove}
+            disabled={isApproving}
+        >
+            Approve
+        </Button>
       </div>
       
       <div className="w-full flex justify-center items-start relative mt-14">
