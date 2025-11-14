@@ -42,7 +42,7 @@ export function EditVersionDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md md:max-w-lg lg:max-w-xl">
         <DialogHeader>
           <DialogTitle>Edit Version</DialogTitle>
           <DialogDescription>
@@ -55,13 +55,13 @@ export function EditVersionDialog({
               <div
                 key={version.id}
                 className={cn(
-                  "border p-4 rounded-lg cursor-pointer hover:bg-accent",
+                  "border p-4 rounded-lg cursor-pointer transition-all duration-200 shadow-sm hover:shadow-md hover:border-primary/50",
                   version.id === currentVersionId &&
-                    "bg-accent ring-2 ring-primary"
+                    "bg-accent ring-2 ring-primary shadow-lg"
                 )}
                 onClick={() => onSelectVersion(version)}
               >
-                <h3 className="font-bold text-lg mb-2">
+                <h3 className="font-bold text-lg mb-2 text-primary-foreground">
                   {getVersionLabel(index, versions.length)}
                 </h3>
                 <div className="space-y-2 text-sm">
@@ -69,19 +69,19 @@ export function EditVersionDialog({
                     <p className="font-semibold text-muted-foreground">
                       Complaint:
                     </p>
-                    <p>{version.complaint}</p>
+                    <p className="text-card-foreground/90">{version.complaint}</p>
                   </div>
                   <div>
                     <p className="font-semibold text-muted-foreground">
                       Cause:
                     </p>
-                    <p>{version.cause}</p>
+                    <p className="text-card-foreground/90">{version.cause}</p>
                   </div>
                   <div>
                     <p className="font-semibold text-muted-foreground">
                       Correction:
                     </p>
-                    <p>{version.correction}</p>
+                    <p className="text-card-foreground/90">{version.correction}</p>
                   </div>
                 </div>
               </div>
