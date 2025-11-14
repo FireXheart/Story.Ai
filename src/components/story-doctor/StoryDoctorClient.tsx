@@ -19,6 +19,7 @@ import { VersionHistory } from "./VersionHistory";
 import { VersionHistorySheet } from "./VersionHistorySheet";
 import { suggestCauseCorrection } from "@/app/actions";
 import { EditVersionDialog } from "./EditVersionDialog";
+import { WipVersionHistorySheet } from "./WipVersionHistorySheet";
 
 
 const initialStoryState: Omit<Version, "id"> = {
@@ -48,7 +49,8 @@ export function StoryDoctorClient() {
   const [wipWorkOrderHistory, setWipWorkOrderHistory] = useState<Version[]>([]);
   const [operationLines, setOperationLines] = useState<OperationLine[]>([]);
   const [currentOperationLine, setCurrentOperationLine] = useState<OperationLine | null>(null);
-  const [isHistorySheetOpen, setIsHistorySheetOpen] = useState(false);
+  const [isWipHistorySheetOpen, setIsWipHistorySheetOpen] = useState(false);
+  const [isOpLineHistorySheetOpen, setIsOpLineHistorySheetOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
 
   const [isUpdateMode, setIsUpdateMode] = useState(false);
@@ -64,55 +66,29 @@ export function StoryDoctorClient() {
         return;
     }
 
-    const latestVersionInHistory = wipWorkOrderHistory[0];
-    const complaintHasChanged = latestVersionInHistory && story.complaint !== latestVersionInHistory.complaint;
-
-    if (complaintHasChanged) {
-        // 1. Save current work order to a new operation line
-        if (latestVersionInHistory) {
-            const newOperationLine: OperationLine = {
-                id: window.crypto.randomUUID(),
-                finalVersion: latestVersionInHistory,
-                history: [...wipWorkOrderHistory],
-            };
-            setOperationLines([newOperationLine, ...operationLines]);
-            toast({
-                title: "Operation Line Saved",
-                description: "Previous work order saved. Starting a new one.",
-            });
-        }
-
-        // 2. Create a new work order with the new complaint
-        const newWorkOrder: Version = {
-            id: window.crypto.randomUUID(),
-            ...story,
-        };
-        setWipWorkOrderHistory([newWorkOrder]);
-        setCurrentStory(story);
-    } else {
-        // Complaint is the same or it's the first version, so just add a new version.
-        const newVersion: Version = {
-            id: window.crypto.randomUUID(),
-            ...story,
-        };
-        setWipWorkOrderHistory([newVersion, ...wipWorkOrderHistory]);
-        setCurrentStory(newVersion);
-        setIsUpdateMode(false);
-    }
+    const newVersion: Version = {
+        id: window.crypto.randomUUID(),
+        ...story,
+    };
+    setWipWorkOrderHistory([newVersion, ...wipWorkOrderHistory]);
   };
 
   const handleUpdateVersion = (storyToUpdate: Version) => {
     if (typeof window === 'undefined') return;
     setWipWorkOrderHistory(prevHistory => {
-      const updatedHistory = prevHistory.map(version => 
-        version.id === storyToUpdate.id ? storyToUpdate : version
-      );
+        // Find the index of the version to update
+        const versionIndex = prevHistory.findIndex(v => v.id === storyToUpdate.id);
+        
+        if (versionIndex === -1) {
+            // Should not happen, but as a safeguard
+            return prevHistory;
+        }
 
-      // Move the updated version to the top
-      const itemToMove = updatedHistory.find(v => v.id === storyToUpdate.id)!;
-      const remainingItems = updatedHistory.filter(v => v.id !== storyToUpdate.id);
-      
-      return [itemToMove, ...remainingItems];
+        // Create a new history array with the updated version
+        const updatedHistory = [...prevHistory];
+        updatedHistory[versionIndex] = storyToUpdate;
+        
+        return updatedHistory;
     });
     setCurrentStory(storyToUpdate);
     setIsUpdateMode(false); // Exit update mode after updating
@@ -153,11 +129,14 @@ export function StoryDoctorClient() {
 
   const handleSelectVersion = (version: Version) => {
     setCurrentStory(version);
-    setIsHistorySheetOpen(false);
+    setIsWipHistorySheetOpen(false);
+    setIsOpLineHistorySheetOpen(false);
     setIsEditDialogOpen(false);
 
-    const isLatest = wipWorkOrderHistory.length > 0 && wipWorkOrderHistory[0].id === version.id;
-    if (!isLatest && wipWorkOrderHistory.some(v => v.id === version.id)) {
+    const isWipVersion = wipWorkOrderHistory.some(v => v.id === version.id);
+    const isLatestInWip = isWipVersion && wipWorkOrderHistory[0].id === version.id;
+
+    if (isWipVersion && !isLatestInWip) {
         setIsUpdateMode(true);
     } else {
         setIsUpdateMode(false);
@@ -305,13 +284,13 @@ export function StoryDoctorClient() {
       </div>
 
       <div className="flex items-center space-x-4">
-        <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={() => setIsEditDialogOpen(true)} disabled={wipWorkOrderHistory.length < 2}>Edit</Button>
+        <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={() => setIsEditDialogOpen(true)} disabled={wipWorkOrderHistory.length < 1}>Edit</Button>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
         <Button variant="link" className="text-muted-foreground hover.text-primary" onClick={handleSuggestAlternate}>Suggest Alt.</Button>
         {showOpLineHistoryButton && (
             <VersionHistorySheet 
-                isOpen={isHistorySheetOpen}
-                onOpenChange={setIsHistorySheetOpen}
+                isOpen={isOpLineHistorySheetOpen}
+                onOpenChange={setIsOpLineHistorySheetOpen}
                 versions={activeHistoryForDisplay}
                 onSelectVersion={handleSelectVersion}
                 currentVersionId={currentVersionId}
@@ -320,12 +299,20 @@ export function StoryDoctorClient() {
             </VersionHistorySheet>
         )}
         {showWipHistoryButton && (
-          <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={() => setIsHistorySheetOpen(true)}>Version History</Button>
+          <WipVersionHistorySheet
+            isOpen={isWipHistorySheetOpen}
+            onOpenChange={setIsWipHistorySheetOpen}
+            versions={[...wipWorkOrderHistory].reverse()}
+            onSelectVersion={handleSelectVersion}
+            currentVersionId={currentVersionId}
+          >
+            <Button variant="link" className="text-muted-foreground hover:text-primary">Version History</Button>
+          </WipVersionHistorySheet>
         )}
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleApprove}>Approve</Button>
       </div>
       
-      <div className="w-full flex justify-center items-start relative mt-4">
+      <div className="w-full flex justify-center items-start relative mt-10">
           {(wipWorkOrderHistory.length > 0 || showBlankState) && (
             <div className="absolute left-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(calc(2rem - 24px))' }}>
                 <VersionHistory 
@@ -399,5 +386,7 @@ export function StoryDoctorClient() {
 
 
 
+
+    
 
     
