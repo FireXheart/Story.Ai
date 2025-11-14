@@ -118,8 +118,16 @@ export function StoryEditor({
         <div className="grid w-full gap-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="complaint" className="font-bold">Complaint:</Label>
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRefine(complaintText, setComplaintText, 'complaint')} disabled={!!processingField}>
-              <RefreshCcw className={`h-4 w-4 ${processingField === 'complaint' ? 'animate-spin' : ''}`} />
+            <Button 
+              variant="ghost" 
+              onClick={() => handleRefine(complaintText, setComplaintText, 'complaint')} 
+              disabled={!!processingField}
+              className="group relative transition-all duration-300 ease-in-out h-6 w-6 hover:w-20 overflow-hidden"
+            >
+              <div className="flex items-center justify-center">
+                <RefreshCcw className={`h-4 w-4 absolute left-1 transition-all duration-300 group-hover:left-1.5 ${processingField === 'complaint' ? 'animate-spin' : ''}`} />
+                <span className="opacity-0 w-0 transition-all duration-300 group-hover:opacity-100 group-hover:w-auto group-hover:ml-5 whitespace-nowrap text-xs">Refine</span>
+              </div>
             </Button>
           </div>
           <Textarea
@@ -135,8 +143,16 @@ export function StoryEditor({
         <div className="grid w-full gap-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="cause" className="font-bold">Cause:</Label>
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRefine(causeText, setCauseText, 'cause')} disabled={!!processingField}>
-              <RefreshCcw className={`h-4 w-4 ${processingField === 'cause' ? 'animate-spin' : ''}`} />
+            <Button 
+              variant="ghost" 
+              onClick={() => handleRefine(causeText, setCauseText, 'cause')} 
+              disabled={!!processingField}
+              className="group relative transition-all duration-300 ease-in-out h-6 w-6 hover:w-20 overflow-hidden"
+            >
+              <div className="flex items-center justify-center">
+                <RefreshCcw className={`h-4 w-4 absolute left-1 transition-all duration-300 group-hover:left-1.5 ${processingField === 'cause' ? 'animate-spin' : ''}`} />
+                <span className="opacity-0 w-0 transition-all duration-300 group-hover:opacity-100 group-hover:w-auto group-hover:ml-5 whitespace-nowrap text-xs">Refine</span>
+              </div>
             </Button>
           </div>
           <Textarea
@@ -153,8 +169,16 @@ export function StoryEditor({
         <div className="grid w-full gap-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="correction" className="font-bold">Correction:</Label>
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleRefine(correctionText, setCorrectionText, 'correction')} disabled={!!processingField}>
-              <RefreshCcw className={`h-4 w-4 ${processingField === 'correction' ? 'animate-spin' : ''}`} />
+            <Button 
+              variant="ghost" 
+              onClick={() => handleRefine(correctionText, setCorrectionText, 'correction')} 
+              disabled={!!processingField}
+              className="group relative transition-all duration-300 ease-in-out h-6 w-6 hover:w-20 overflow-hidden"
+            >
+              <div className="flex items-center justify-center">
+                <RefreshCcw className={`h-4 w-4 absolute left-1 transition-all duration-300 group-hover:left-1.5 ${processingField === 'correction' ? 'animate-spin' : ''}`} />
+                <span className="opacity-0 w-0 transition-all duration-300 group-hover:opacity-100 group-hover:w-auto group-hover:ml-5 whitespace-nowrap text-xs">Refine</span>
+              </div>
             </Button>
           </div>
           <Textarea
@@ -174,7 +198,3 @@ export function StoryEditor({
     </Card>
   );
 }
-
-    
-
-    
