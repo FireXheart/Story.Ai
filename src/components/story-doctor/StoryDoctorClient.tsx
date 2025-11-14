@@ -76,22 +76,18 @@ export function StoryDoctorClient() {
   const handleUpdateVersion = (storyToUpdate: Version) => {
     if (typeof window === 'undefined') return;
     setWipWorkOrderHistory(prevHistory => {
-        // Find the index of the version to update
         const versionIndex = prevHistory.findIndex(v => v.id === storyToUpdate.id);
-        
         if (versionIndex === -1) {
-            // Should not happen, but as a safeguard
             return prevHistory;
         }
 
-        // Create a new history array with the updated version
         const updatedHistory = [...prevHistory];
         updatedHistory[versionIndex] = storyToUpdate;
         
         return updatedHistory;
     });
     setCurrentStory(storyToUpdate);
-    setIsUpdateMode(false); // Exit update mode after updating
+    setIsUpdateMode(false); 
     toast({
       title: "Updated",
       description: "Version has been updated successfully.",
@@ -312,7 +308,7 @@ export function StoryDoctorClient() {
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleApprove}>Approve</Button>
       </div>
       
-      <div className="w-full flex justify-center items-start relative mt-10">
+      <div className="w-full flex justify-center items-start relative mt-14">
           {(wipWorkOrderHistory.length > 0 || showBlankState) && (
             <div className="absolute left-1/2 flex flex-col items-center" style={{ transform: 'translateX(calc(-50% - 18rem)) translateY(calc(2rem - 24px))' }}>
                 <VersionHistory 
