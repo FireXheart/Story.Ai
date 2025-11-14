@@ -78,7 +78,6 @@ export function StoryDoctorClient() {
     setWipWorkOrderHistory(prevHistory => {
         const versionIndex = prevHistory.findIndex(v => v.id === storyToUpdate.id);
         if (versionIndex === -1) {
-            // This case should ideally not happen if called correctly
             return prevHistory;
         }
 
@@ -279,7 +278,7 @@ export function StoryDoctorClient() {
         </Select>
       </div>
 
-      <div className="flex items-center space-x-4 mt-2">
+      <div className="flex items-center space-x-4 mt-3">
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={() => setIsEditDialogOpen(true)} disabled={wipWorkOrderHistory.length < 1}>Edit</Button>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
         <Button variant="link" className="text-muted-foreground hover.text-primary" onClick={handleSuggestAlternate}>Suggest Alt.</Button>
@@ -382,6 +381,8 @@ export function StoryDoctorClient() {
 
 
 
+
+    
 
     
 
