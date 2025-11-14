@@ -136,7 +136,7 @@ export function StoryEditor({
             placeholder="e.g., Engine making a knocking sound"
             value={complaintText}
             onChange={(e) => handleLocalChange('complaint', e.target.value)}
-            className="text-sm p-2 bg-accent min-h-[24px] resize-none overflow-hidden"
+            className="text-sm p-2 bg-card min-h-[24px] resize-none overflow-hidden"
             rows={3}
            />
         </div>
@@ -161,7 +161,7 @@ export function StoryEditor({
             placeholder=""
             value={causeText}
             onChange={(e) => handleLocalChange('cause', e.target.value)}
-            className="text-sm p-2 bg-accent min-h-[24px] resize-none overflow-hidden"
+            className="text-sm p-2 bg-card min-h-[24px] resize-none overflow-hidden"
             rows={3}
            />
         </div>
@@ -187,7 +187,7 @@ export function StoryEditor({
             placeholder=""
             value={correctionText}
             onChange={(e) => handleLocalChange('correction', e.target.value)}
-            className="text-sm p-2 bg-accent min-h-[24px] resize-none overflow-hidden"
+            className="text-sm p-2 bg-card min-h-[24px] resize-none overflow-hidden"
             rows={3}
           />
         </div>
