@@ -78,6 +78,7 @@ export function StoryDoctorClient() {
     setWipWorkOrderHistory(prevHistory => {
         const versionIndex = prevHistory.findIndex(v => v.id === storyToUpdate.id);
         if (versionIndex === -1) {
+            // This case should ideally not happen if called correctly
             return prevHistory;
         }
 
@@ -262,7 +263,7 @@ export function StoryDoctorClient() {
   return (
     <div className="flex flex-col items-center min-h-screen">
       <Header onImport={handleImport} />
-      <div className="w-full max-w-xs mb-4">
+      <div className="w-full max-w-xs mb-2">
         <Select onValueChange={handleWorkOrderSelect} value={currentOperationLine?.id || "current"}>
           <SelectTrigger>
             <SelectValue placeholder="Select Work Order" />
