@@ -133,14 +133,7 @@ export function StoryDoctorClient() {
     setIsWipHistorySheetOpen(false);
     setIsOpLineHistorySheetOpen(false);
     setIsEditDialogOpen(false);
-
-    const isWipVersion = wipWorkOrderHistory.some(v => v.id === version.id);
-
-    if (isWipVersion) {
-        setIsUpdateMode(true);
-    } else {
-        setIsUpdateMode(false);
-    }
+    setIsUpdateMode(false);
   }
 
   const handleSelectOperationLine = (opLine: OperationLine) => {
@@ -293,7 +286,12 @@ export function StoryDoctorClient() {
               "hover:text-primary",
               isEditDialogOpen ? "text-foreground font-bold" : "text-muted-foreground"
           )}
-          onClick={() => setIsEditDialogOpen(true)} 
+          onClick={() => {
+            if (wipWorkOrderHistory.length > 0) {
+              setIsEditDialogOpen(true);
+              setIsUpdateMode(true);
+            }
+          }} 
           disabled={wipWorkOrderHistory.length < 1}>
           Edit
         </Button>
