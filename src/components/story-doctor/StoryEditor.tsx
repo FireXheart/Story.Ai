@@ -14,9 +14,11 @@ import { refineCorrection } from "@/app/actions";
 import { useToast } from "@/hooks/use-toast";
 
 interface StoryEditorProps {
-  story: Omit<Version, "id">;
-  setStory: (story: Omit<Version, "id">) => void;
+  story: Omit<Version, "id"> | Version;
+  setStory: (story: Omit<Version, "id"> | Version) => void;
   onSubmit: (story: Omit<Version, "id">) => void;
+  isUpdateMode: boolean;
+  onUpdate: (story: Version) => void;
 }
 
 const useAutoResizeTextarea = (value: string) => {
@@ -35,6 +37,8 @@ export function StoryEditor({
   story,
   setStory,
   onSubmit,
+  isUpdateMode,
+  onUpdate,
 }: StoryEditorProps) {
   const { toast } = useToast();
   const [complaintText, setComplaintText] = useState(story.complaint);
@@ -52,12 +56,28 @@ export function StoryEditor({
     setCauseText(story.cause);
   }, [story.complaint, story.correction, story.cause]);
 
-  const handleSubmit = () => {
-    onSubmit({
-      complaint: complaintText,
-      cause: causeText,
-      correction: correctionText
-    });
+  const handleLocalChange = (field: keyof Omit<Version, 'id'>, value: string) => {
+    setStory({ ...story, [field]: value });
+    if (field === 'complaint') setComplaintText(value);
+    if (field === 'cause') setCauseText(value);
+    if (field === 'correction') setCorrectionText(value);
+  };
+
+  const handleSubmitOrUpdate = () => {
+    if (isUpdateMode && 'id' in story) {
+      onUpdate({
+        ...story,
+        complaint: complaintText,
+        cause: causeText,
+        correction: correctionText,
+      });
+    } else {
+      onSubmit({
+        complaint: complaintText,
+        cause: causeText,
+        correction: correctionText
+      });
+    }
   }
 
   const handleRefine = async (
@@ -107,10 +127,7 @@ export function StoryEditor({
             id="complaint"
             placeholder="e.g., Engine making a knocking sound"
             value={complaintText}
-            onChange={(e) => {
-              setComplaintText(e.target.value);
-              setStory({ ...story, complaint: e.target.value });
-            }}
+            onChange={(e) => handleLocalChange('complaint', e.target.value)}
             className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[24px] resize-none overflow-hidden"
             rows={3}
            />
@@ -127,10 +144,7 @@ export function StoryEditor({
             id="cause"
             placeholder=""
             value={causeText}
-            onChange={(e) => {
-              setCauseText(e.target.value);
-              setStory({ ...story, cause: e.target.value });
-            }}
+            onChange={(e) => handleLocalChange('cause', e.target.value)}
             className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[24px] resize-none overflow-hidden"
             rows={3}
            />
@@ -148,17 +162,14 @@ export function StoryEditor({
             id="correction"
             placeholder=""
             value={correctionText}
-            onChange={(e) => {
-              setCorrectionText(e.target.value);
-              setStory({ ...story, correction: e.target.value });
-            }}
+            onChange={(e) => handleLocalChange('correction', e.target.value)}
             className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[24px] resize-none overflow-hidden"
             rows={3}
           />
         </div>
       </CardContent>
       <CardFooter className="flex justify-center p-0 pt-4 space-x-2">
-        <Button onClick={handleSubmit}>Submit</Button>
+        <Button onClick={handleSubmitOrUpdate}>{isUpdateMode ? 'Update' : 'Submit'}</Button>
       </CardFooter>
     </Card>
   );

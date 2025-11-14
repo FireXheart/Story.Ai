@@ -18,7 +18,8 @@ import { Button } from "@/components/ui/button";
 import { VersionHistory } from "./VersionHistory";
 import { VersionHistorySheet } from "./VersionHistorySheet";
 import { suggestCauseCorrection } from "@/app/actions";
-import { WipVersionHistorySheet } from "./WipVersionHistorySheet";
+import { EditVersionDialog } from "./EditVersionDialog";
+
 
 const initialStoryState: Omit<Version, "id"> = {
   complaint: "",
@@ -42,13 +43,15 @@ const blankHistory: Version[] = Array.from({ length: 5 }, (_, i) => ({
 export function StoryDoctorClient() {
   const { toast } = useToast();
   const [currentStory, setCurrentStory] =
-    useState<Omit<Version, "id">>(initialStoryState);
+    useState<Omit<Version, "id"> | Version>(initialStoryState);
   const [workOrderHistory, setWorkOrderHistory] = useState<Version[]>([]);
   const [wipWorkOrderHistory, setWipWorkOrderHistory] = useState<Version[]>([]);
   const [operationLines, setOperationLines] = useState<OperationLine[]>([]);
   const [currentOperationLine, setCurrentOperationLine] = useState<OperationLine | null>(null);
   const [isHistorySheetOpen, setIsHistorySheetOpen] = useState(false);
-  const [isWipHistorySheetOpen, setIsWipHistorySheetOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+
+  const [isUpdateMode, setIsUpdateMode] = useState(false);
   
   const handleCreateNewVersion = (story: Omit<Version, "id">) => {
     if (typeof window === 'undefined') return;
@@ -93,9 +96,31 @@ export function StoryDoctorClient() {
             ...story,
         };
         setWipWorkOrderHistory([newVersion, ...wipWorkOrderHistory]);
-        // Do not change the current story, so the user stays on the editor
+        setCurrentStory(newVersion);
+        setIsUpdateMode(false);
     }
   };
+
+  const handleUpdateVersion = (storyToUpdate: Version) => {
+    if (typeof window === 'undefined') return;
+    setWipWorkOrderHistory(prevHistory => {
+      const updatedHistory = prevHistory.map(version => 
+        version.id === storyToUpdate.id ? storyToUpdate : version
+      );
+
+      // Move the updated version to the top
+      const itemToMove = updatedHistory.find(v => v.id === storyToUpdate.id)!;
+      const remainingItems = updatedHistory.filter(v => v.id !== storyToUpdate.id);
+      
+      return [itemToMove, ...remainingItems];
+    });
+    setCurrentStory(storyToUpdate);
+    setIsUpdateMode(false); // Exit update mode after updating
+    toast({
+      title: "Updated",
+      description: "Version has been updated successfully.",
+    });
+  }
 
 
   const handleApprove = () => {
@@ -129,7 +154,14 @@ export function StoryDoctorClient() {
   const handleSelectVersion = (version: Version) => {
     setCurrentStory(version);
     setIsHistorySheetOpen(false);
-    setIsWipHistorySheetOpen(false);
+    setIsEditDialogOpen(false);
+
+    const isLatest = wipWorkOrderHistory.length > 0 && wipWorkOrderHistory[0].id === version.id;
+    if (!isLatest && wipWorkOrderHistory.some(v => v.id === version.id)) {
+        setIsUpdateMode(true);
+    } else {
+        setIsUpdateMode(false);
+    }
   }
 
   const handleSelectOperationLine = (opLine: OperationLine) => {
@@ -137,6 +169,7 @@ export function StoryDoctorClient() {
     setWorkOrderHistory(opLine.history);
     setCurrentStory(opLine.finalVersion);
     setWipWorkOrderHistory([]);
+    setIsUpdateMode(false);
   };
 
   const handleSuggestAlternate = async () => {
@@ -187,6 +220,7 @@ export function StoryDoctorClient() {
       setCurrentStory(initialStoryState);
       setWorkOrderHistory([]);
       setWipWorkOrderHistory([]);
+      setIsUpdateMode(false);
     } else {
       const selectedOpLine = operationLines.find(op => op.id === value);
       if (selectedOpLine) {
@@ -271,15 +305,7 @@ export function StoryDoctorClient() {
       </div>
 
       <div className="flex items-center space-x-4">
-        <WipVersionHistorySheet
-            isOpen={isWipHistorySheetOpen}
-            onOpenChange={setIsWipHistorySheetOpen}
-            versions={[...wipWorkOrderHistory].reverse()}
-            onSelectVersion={handleSelectVersion}
-            currentVersionId={currentVersionId}
-        >
-            <Button variant="link" className="text-muted-foreground hover:text-primary">Edit</Button>
-        </WipVersionHistorySheet>
+        <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={() => setIsEditDialogOpen(true)} disabled={wipWorkOrderHistory.length < 2}>Edit</Button>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
         <Button variant="link" className="text-muted-foreground hover.text-primary" onClick={handleSuggestAlternate}>Suggest Alt.</Button>
         {showOpLineHistoryButton && (
@@ -294,7 +320,7 @@ export function StoryDoctorClient() {
             </VersionHistorySheet>
         )}
         {showWipHistoryButton && (
-          <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={() => setIsWipHistorySheetOpen(true)}>Version History</Button>
+          <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={() => setIsHistorySheetOpen(true)}>Version History</Button>
         )}
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleApprove}>Approve</Button>
       </div>
@@ -342,10 +368,19 @@ export function StoryDoctorClient() {
                       story={currentStory}
                       setStory={setCurrentStory}
                       onSubmit={handleCreateNewVersion}
+                      isUpdateMode={isUpdateMode}
+                      onUpdate={handleUpdateVersion}
                   />
               </div>
           </div>
         </div>
+        <EditVersionDialog
+            isOpen={isEditDialogOpen}
+            onOpenChange={setIsEditDialogOpen}
+            versions={[...wipWorkOrderHistory].reverse()}
+            onSelectVersion={handleSelectVersion}
+            currentVersionId={currentVersionId}
+        />
     </div>
   );
 }
