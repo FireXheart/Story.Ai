@@ -194,7 +194,6 @@ export function StoryDoctorClient() {
 
   const currentVersionId = 'id' in currentStory ? currentStory.id : null;
   const isWipVersionSelected = wipWorkOrderHistory.some(v => v.id === currentVersionId);
-  const isOpLineVersionSelected = workOrderHistory.some(v => v.id === currentVersionId);
   
   const handleWorkOrderSelect = (value: string) => {
     if (value === "current") {
@@ -266,6 +265,7 @@ export function StoryDoctorClient() {
   const showOpLineHistoryButton = activeHistoryForDisplay.length > 5;
   const showWipHistoryButton = wipWorkOrderHistory.length > 5;
   const showBlankState = !currentOperationLine;
+  const isOpLineVersionSelected = workOrderHistory.some(v => v.id === currentVersionId);
   
   return (
     <div className="flex flex-col items-center min-h-screen">
