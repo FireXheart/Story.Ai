@@ -67,9 +67,9 @@ export function Header({ onImport }: HeaderProps) {
           className="hidden"
           accept=".xlsx, .xls"
         />
-        <Button variant="outline" size="icon" onClick={handleImportClick}>
-            <Import className="h-4 w-4" />
-            <span className="sr-only">Import</span>
+        <Button variant="outline" onClick={handleImportClick} className="group relative transition-all duration-300 ease-in-out w-10 hover:w-24">
+            <Import className="h-4 w-4 absolute left-2.5 transition-opacity duration-200 group-hover:opacity-100" />
+            <span className="opacity-0 w-0 group-hover:opacity-100 group-hover:w-auto transition-all duration-300 group-hover:ml-4">Import</span>
         </Button>
         <ThemeToggle />
       </div>
