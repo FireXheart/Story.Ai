@@ -1,10 +1,23 @@
 
+"use client";
 import { useRef } from "react";
 import * as XLSX from "xlsx";
 import { Button } from "../ui/button";
 import { ThemeToggle } from "../theme-toggle";
 import { useToast } from "@/hooks/use-toast";
-import { Car, Import } from "lucide-react";
+import { Import } from "lucide-react";
+
+const DetailedCarIcon = () => (
+    <svg 
+      xmlns="http://www.w3.org/2000/svg" 
+      viewBox="0 0 24 24" 
+      fill="currentColor" 
+      className="w-12 h-12 text-primary animate-drive"
+    >
+        <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11C5.84 5 5.28 5.42 5.08 6.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+    </svg>
+);
+
 
 interface HeaderProps {
   onImport: (data: any[]) => void;
@@ -60,7 +73,7 @@ export function Header({ onImport }: HeaderProps) {
         <h1 className="text-4xl font-bold">
           Story.ai
         </h1>
-        <Car className="h-8 w-8 animate-drive" />
+        <DetailedCarIcon />
       </div>
       <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center space-x-2">
         <input
