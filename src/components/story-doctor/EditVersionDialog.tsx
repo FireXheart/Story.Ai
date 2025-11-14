@@ -49,7 +49,7 @@ export function EditVersionDialog({
             Select a version to edit. It will be loaded into the editor.
           </DialogDescription>
         </DialogHeader>
-        <ScrollArea className="h-[400px] pr-4 mt-4">
+        <ScrollArea className="h-[500px] pr-4 mt-4">
           <div className="space-y-4">
             {versions.map((version, index) => (
               <div
