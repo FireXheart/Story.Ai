@@ -18,19 +18,22 @@ function VersionCard({
   side,
   isSelected,
   isBlankCard,
+  className,
 }: { 
   label: string, 
   isVisible: boolean, 
   side: 'left' | 'right',
   isSelected: boolean,
   isBlankCard?: boolean;
+  className?: string;
 }) {
     return (
         <div className={cn(
             "w-80 h-96 bg-card border rounded-lg shadow-md flex items-center justify-center relative overflow-hidden transition-all duration-300",
             !isVisible && "opacity-0",
             isSelected && !isBlankCard && "ring-2 ring-primary ring-offset-2 ring-offset-background",
-            isBlankCard && isSelected && side === 'right' && "border-primary"
+            isBlankCard && isSelected && side === 'right' && "border-primary",
+            className
         )}>
              <div className="absolute inset-0 bg-card"></div>
              <span className={cn(
@@ -80,7 +83,7 @@ export function VersionHistory({
                 return (
                     <div
                         key={version.id}
-                        className="absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out flex items-center justify-center"
+                        className="group absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out flex items-center justify-center"
                         style={{
                             transform,
                             zIndex: versions.length - reversedIndex,
@@ -92,6 +95,7 @@ export function VersionHistory({
                             side={side}
                             isSelected={isSelected}
                             isBlankCard={true}
+                            className="group-hover:-translate-y-2 group-hover:scale-105"
                         />
                     </div>
                 );
@@ -189,14 +193,20 @@ export function VersionHistory({
             data-version-id={version.id}
             data-index={index}
             onClick={() => onSelectVersion(version)}
-            className="absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out flex items-center justify-center"
+            className="group absolute w-full h-full cursor-pointer transition-transform duration-300 ease-in-out flex items-center justify-center"
             style={{
               transform,
               zIndex,
               willChange: 'transform, z-index'
             }}
           >
-            <VersionCard label={cardLabel} isVisible={true} side={side} isSelected={isSelected} />
+            <VersionCard 
+              label={cardLabel} 
+              isVisible={true} 
+              side={side} 
+              isSelected={isSelected} 
+              className="group-hover:-translate-y-2 group-hover:scale-105"
+            />
           </div>
         );
       })}
