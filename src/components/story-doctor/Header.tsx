@@ -1,8 +1,10 @@
+
 import { useRef } from "react";
 import * as XLSX from "xlsx";
 import { Button } from "../ui/button";
 import { ThemeToggle } from "../theme-toggle";
 import { useToast } from "@/hooks/use-toast";
+import { Import } from "lucide-react";
 
 interface HeaderProps {
   onImport: (data: any[]) => void;
@@ -65,7 +67,10 @@ export function Header({ onImport }: HeaderProps) {
           className="hidden"
           accept=".xlsx, .xls"
         />
-        <Button variant="outline" onClick={handleImportClick}>Import</Button>
+        <Button variant="outline" size="icon" onClick={handleImportClick}>
+            <Import className="h-4 w-4" />
+            <span className="sr-only">Import</span>
+        </Button>
         <ThemeToggle />
       </div>
     </header>
