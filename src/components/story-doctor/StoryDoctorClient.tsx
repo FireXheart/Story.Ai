@@ -136,6 +136,12 @@ export function StoryDoctorClient() {
     setIsUpdateMode(false);
   }
 
+  const handleSelectVersionForEdit = (version: Version) => {
+    setCurrentStory(version);
+    setIsUpdateMode(true);
+    setIsEditDialogOpen(false);
+  };
+
   const handleSelectOperationLine = (opLine: OperationLine) => {
     setCurrentOperationLine(opLine);
     setWorkOrderHistory(opLine.history);
@@ -289,7 +295,6 @@ export function StoryDoctorClient() {
           onClick={() => {
             if (wipWorkOrderHistory.length > 0) {
               setIsEditDialogOpen(true);
-              setIsUpdateMode(true);
             }
           }} 
           disabled={wipWorkOrderHistory.length < 1}>
@@ -411,7 +416,7 @@ export function StoryDoctorClient() {
             isOpen={isEditDialogOpen}
             onOpenChange={setIsEditDialogOpen}
             versions={[...wipWorkOrderHistory].reverse()}
-            onSelectVersion={handleSelectVersion}
+            onSelectVersion={handleSelectVersionForEdit}
             currentVersionId={currentVersionId}
         />
     </div>
