@@ -113,7 +113,7 @@ export function StoryEditor({
   };
 
   return (
-    <Card className="w-96 shadow-lg flex flex-col p-4 min-h-[400px]">
+    <Card className="w-96 shadow-lg flex flex-col p-4 min-h-[400px] border-primary">
       <CardContent className="space-y-4 text-left p-0 flex-grow">
         <div className="grid w-full gap-1.5">
           <div className="flex items-center justify-between">
