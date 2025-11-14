@@ -20,6 +20,7 @@ import { VersionHistorySheet } from "./VersionHistorySheet";
 import { suggestCauseCorrection } from "@/app/actions";
 import { EditVersionDialog } from "./EditVersionDialog";
 import { WipVersionHistorySheet } from "./WipVersionHistorySheet";
+import { cn } from "@/lib/utils";
 
 
 const initialStoryState: Omit<Version, "id"> = {
@@ -279,7 +280,16 @@ export function StoryDoctorClient() {
       </div>
 
       <div className="flex items-center space-x-4 mt-3">
-        <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={() => setIsEditDialogOpen(true)} disabled={wipWorkOrderHistory.length < 1}>Edit</Button>
+        <Button 
+          variant="link" 
+          className={cn(
+              "hover:text-primary",
+              isEditDialogOpen ? "text-foreground font-bold" : "text-muted-foreground"
+          )}
+          onClick={() => setIsEditDialogOpen(true)} 
+          disabled={wipWorkOrderHistory.length < 1}>
+          Edit
+        </Button>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
         <Button variant="link" className="text-muted-foreground hover.text-primary" onClick={handleSuggestAlternate}>Suggest Alt.</Button>
         {showOpLineHistoryButton && (
@@ -290,7 +300,15 @@ export function StoryDoctorClient() {
                 onSelectVersion={handleSelectVersion}
                 currentVersionId={currentVersionId}
             >
-                <Button variant="link" className="text-muted-foreground hover:text-primary">Operation Line List</Button>
+                <Button 
+                  variant="link" 
+                  className={cn(
+                    "hover:text-primary",
+                    isOpLineHistorySheetOpen ? "text-foreground font-bold" : "text-muted-foreground"
+                  )}
+                >
+                  Operation Line List
+                </Button>
             </VersionHistorySheet>
         )}
         {showWipHistoryButton && (
@@ -301,7 +319,15 @@ export function StoryDoctorClient() {
             onSelectVersion={handleSelectVersion}
             currentVersionId={currentVersionId}
           >
-            <Button variant="link" className="text-muted-foreground hover:text-primary">Version History</Button>
+            <Button 
+              variant="link" 
+              className={cn(
+                "hover:text-primary",
+                isWipHistorySheetOpen ? "text-foreground font-bold" : "text-muted-foreground"
+              )}
+            >
+              Version History
+            </Button>
           </WipVersionHistorySheet>
         )}
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleApprove}>Approve</Button>
