@@ -247,8 +247,8 @@ export function StoryDoctorClient() {
   
 
   const activeHistoryForDisplay = currentOperationLine ? [...workOrderHistory].reverse() : [];
-  const showOpLineHistoryButton = activeHistoryForDisplay.length > 5;
-  const showWipHistoryButton = wipWorkOrderHistory.length > 5;
+  const showOpLineHistoryButton = activeHistoryForDisplay.length > 0;
+  const showWipHistoryButton = wipWorkOrderHistory.length > 0;
   const showBlankState = !currentOperationLine;
   
   return (
@@ -271,7 +271,15 @@ export function StoryDoctorClient() {
       </div>
 
       <div className="flex items-center space-x-4">
-        <Button variant="link" className="text-muted-foreground hover:text-primary">Edit</Button>
+        <WipVersionHistorySheet
+            isOpen={isWipHistorySheetOpen}
+            onOpenChange={setIsWipHistorySheetOpen}
+            versions={[...wipWorkOrderHistory].reverse()}
+            onSelectVersion={handleSelectVersion}
+            currentVersionId={currentVersionId}
+        >
+            <Button variant="link" className="text-muted-foreground hover:text-primary">Edit</Button>
+        </WipVersionHistorySheet>
         <Button variant="link" className="text-foreground font-bold hover:text-primary">Restore</Button>
         <Button variant="link" className="text-muted-foreground hover.text-primary" onClick={handleSuggestAlternate}>Suggest Alt.</Button>
         {showOpLineHistoryButton && (
@@ -286,15 +294,7 @@ export function StoryDoctorClient() {
             </VersionHistorySheet>
         )}
         {showWipHistoryButton && (
-          <WipVersionHistorySheet
-              isOpen={isWipHistorySheetOpen}
-              onOpenChange={setIsWipHistorySheetOpen}
-              versions={[...wipWorkOrderHistory].reverse()}
-              onSelectVersion={handleSelectVersion}
-              currentVersionId={currentVersionId}
-          >
-              <Button variant="link" className="text-muted-foreground hover:text-primary">Version History</Button>
-          </WipVersionHistorySheet>
+          <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={() => setIsWipHistorySheetOpen(true)}>Version History</Button>
         )}
         <Button variant="link" className="text-muted-foreground hover:text-primary" onClick={handleApprove}>Approve</Button>
       </div>
