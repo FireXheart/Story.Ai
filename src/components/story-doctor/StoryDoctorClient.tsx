@@ -272,7 +272,7 @@ export function StoryDoctorClient() {
       <Header onImport={handleImport} />
       <div className="w-full max-w-xs mb-2">
         <Select onValueChange={handleWorkOrderSelect} value={currentOperationLine?.id || "current"}>
-          <SelectTrigger>
+          <SelectTrigger className="transition-colors duration-200 hover:border-primary">
             <SelectValue placeholder="Select Work Order" />
           </SelectTrigger>
           <SelectContent>
