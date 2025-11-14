@@ -27,10 +27,8 @@ export function VersionHistorySheet({
   currentVersionId,
   children,
 }: VersionHistorySheetProps) {
-  const getVersionLabel = (index: number, total: number) => {
-    // The versions are reversed for display (latest first)
-    const versionNumber = total - index;
-    return `Operation line ${versionNumber}`;
+  const getVersionLabel = (index: number) => {
+    return `Operation line ${index + 1}`;
   };
 
 
@@ -54,7 +52,7 @@ export function VersionHistorySheet({
                 onClick={() => onSelectVersion(version)}
               >
                 <h3 className="font-bold text-lg mb-2">
-                  {getVersionLabel(index, versions.length)}
+                  {getVersionLabel(index)}
                 </h3>
                 <div className="space-y-2 text-sm">
                   <div>
