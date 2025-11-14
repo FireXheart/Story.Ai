@@ -193,7 +193,7 @@ export function StoryEditor({
         </div>
       </CardContent>
       <CardFooter className="flex justify-center p-0 pt-4 space-x-2">
-        <Button onClick={handleSubmitOrUpdate}>{isUpdateMode ? 'Update' : 'Submit'}</Button>
+        <Button onClick={handleSubmitOrUpdate} className="transition-transform duration-200 hover:scale-105 hover:shadow-lg">{isUpdateMode ? 'Update' : 'Submit'}</Button>
       </CardFooter>
     </Card>
   );
