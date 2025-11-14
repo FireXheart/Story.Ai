@@ -136,7 +136,7 @@ export function StoryEditor({
             placeholder="e.g., Engine making a knocking sound"
             value={complaintText}
             onChange={(e) => handleLocalChange('complaint', e.target.value)}
-            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent min-h-[24px] resize-none overflow-hidden"
+            className="text-sm border-0 border-b border-input rounded-none p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 bg-muted/20 min-h-[24px] resize-none overflow-hidden"
             rows={3}
            />
         </div>
