@@ -4,7 +4,7 @@ import * as XLSX from "xlsx";
 import { Button } from "../ui/button";
 import { ThemeToggle } from "../theme-toggle";
 import { useToast } from "@/hooks/use-toast";
-import { Import } from "lucide-react";
+import { Car, Import } from "lucide-react";
 
 interface HeaderProps {
   onImport: (data: any[]) => void;
@@ -56,9 +56,12 @@ export function Header({ onImport }: HeaderProps) {
 
   return (
     <header className="w-full flex justify-center items-center text-center py-4 mb-4 relative">
-      <h1 className="text-4xl font-bold">
-        Story.ai
-      </h1>
+      <div className="flex items-center space-x-2">
+        <h1 className="text-4xl font-bold">
+          Story.ai
+        </h1>
+        <Car className="h-8 w-8 animate-drive" />
+      </div>
       <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center space-x-2">
         <input
           type="file"
