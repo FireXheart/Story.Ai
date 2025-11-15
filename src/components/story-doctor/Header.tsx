@@ -5,7 +5,7 @@ import * as XLSX from "xlsx";
 import { Button } from "../ui/button";
 import { ThemeToggle } from "../theme-toggle";
 import { useToast } from "@/hooks/use-toast";
-import { Import, User } from "lucide-react";
+import { Import, User, CircleHelp } from "lucide-react";
 
 const DetailedCarIcon = () => (
     <svg 
@@ -90,6 +90,9 @@ export function Header({ onImport }: HeaderProps) {
             </div>
         </Button>
         <ThemeToggle />
+        <Button variant="outline" size="icon">
+          <CircleHelp className="h-4 w-4" />
+        </Button>
         <Button variant="outline" size="icon">
           <User className="h-4 w-4" />
         </Button>
