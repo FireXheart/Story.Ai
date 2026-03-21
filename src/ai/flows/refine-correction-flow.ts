@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview A flow for refining user-provided correction text.
+ * @fileOverview A flow for refining user-provided text for a work order.
  *
  * - refineCorrection - A function that takes raw text and returns a cleaned, simplified version.
  * - RefineCorrectionInput - The input type for the refineCorrection function.
@@ -36,21 +36,20 @@ const prompt = ai.definePrompt({
   name: 'refineCorrectionPrompt',
   input: {schema: RefineCorrectionInputSchema},
   output: {schema: RefineCorrectionOutputSchema},
-  prompt: `You are an expert at simplifying technical language. A user has provided a "correction" text for a work order. Your task is to process this text.
+  prompt: `You are an expert editor for vehicle repair work orders. Your task is to refine the provided text to make it clear, professional, and grammatically correct.
 
-You must perform the following actions:
-1.  Analyze the 'Original Text'.
-2.  If the text is entirely unrecognizable, nonsensical, or just random characters, you MUST return the exact phrase "The input is unrecognizable" in the 'refinedText' field.
-3.  If the text is recognizable, remove any noise, signs, slang, numbers, and unnecessary spaces or characters.
-4.  Enhance the recognizable text to be very simple and easy to understand for someone with no technical knowledge.
-5.  Ensure the resulting text is in correct, simple English using common words.
+- Correct spelling and grammar mistakes.
+- Expand abbreviations where appropriate for clarity.
+- Ensure the language is professional and easy to understand.
+- Do not change the original meaning of the text.
+- If the input is nonsensical or completely unrecognizable, return the original text.
 
-Do not change the core meaning of any recognizable correction.
+For example, if the input is "break broken", a good refined output would be "The brake is broken.". If the input is "replace frnt pads", a good output is "Replace front brake pads.".
 
 Original Text:
 {{{text}}}
 
-Return only the refined text or the specific phrase for unrecognizable input in the 'refinedText' field.`,
+Return only the refined text in the 'refinedText' field.`,
 });
 
 const refineCorrectionFlow = ai.defineFlow(
